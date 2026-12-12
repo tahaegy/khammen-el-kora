@@ -96,7 +96,7 @@
   .sq.unused{background:transparent;border:1px dashed #33445f}
   pre.share{
     margin:0 0 12px;padding:11px 12px;border-radius:12px;background:#0a1322;border:1px dashed var(--line);
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#cfe0f7;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#cfe0f7;
     white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;
   }
   .note{font-size:12px;color:var(--dim);margin:8px 2px 0;line-height:1.6;text-align:center}
@@ -131,6 +131,17 @@
   }
   .sponsor-line{font-size:11.5px;color:#8fa3bf;text-align:center;margin:10px 0 0;line-height:1.5}
   .sponsor-line b{font-weight:800;color:#f6d79a}
+  /* اختيار الطريقة: لاعب اليوم / لعب حر */
+  .modeRow{display:flex;gap:8px;margin-top:12px}
+  .modeBtn{
+    flex:1;background:#0d1727;border:1px solid var(--line);color:#a9bbd6;
+    font-size:13.5px;font-weight:800;padding:11px 10px;border-radius:14px;
+  }
+  .modeBtn.on{background:linear-gradient(180deg,#1d3b28,#12281c);border-color:#2c6b47;color:#9ff0b8}
+  .shareRow{display:flex;gap:8px}
+  .shareRow button{flex:1;min-width:0;font-size:14.5px;padding:13px 10px}
+  .btn-wa{background:linear-gradient(180deg,#25d366,#128c7e);color:#04240f}
+  .streak-line{font-size:12.5px;color:var(--gold);text-align:center;margin:8px 0 10px;line-height:1.6}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -142,6 +153,11 @@
     <span class="badge" id="modeBadge">اليوم</span>
   </header>
   <p class="sub">ست محاولات وخمسة أدلة</p>
+
+  <div class="modeRow" role="group" aria-label="اختيار الطريقة">
+    <button class="modeBtn on" id="dailyBtn" type="button">لاعب اليوم</button>
+    <button class="modeBtn" id="freeBtn" type="button">لعب حر</button>
+  </div>
 
   <div class="sponsor" id="sponsorBar" hidden>
     <span class="sponsor-k">برعاية</span>
@@ -167,8 +183,12 @@
     <div class="score"><b id="scoreNum">0</b><span>من 6 نقاط</span></div>
     <div class="answer"><small id="answerLabel">اللاعب</small><span id="answerName"></span></div>
     <div class="squares" id="squares"></div>
+    <p class="streak-line" id="streakLine" hidden></p>
     <pre class="share" id="shareOut"></pre>
-    <button class="btn-primary" id="shareBtn" style="width:100%">انسخ النتيجة</button>
+    <div class="shareRow">
+      <button class="btn-primary" id="shareBtn" type="button">انسخ النتيجة</button>
+      <button class="btn-wa" id="waBtn" type="button">شارك على واتساب</button>
+    </div>
     <p class="note" id="shareNote"></p>
     <p class="sponsor-line" id="resultSponsor" hidden>برعاية <b id="resultSponsorName"></b></p>
   </section>
@@ -306,6 +326,7 @@ var PLAYERS = /*PLAYERS_START*/ [
 var LABELS = {pos:"المركز", country:"البلد", born:"الميلاد", c1:"نادي", c2:"نادي آخر", fact:"معلومة"};
 var DECADES = {1940:"الأربعينيات",1950:"الخمسينيات",1960:"الستينيات",1970:"السبعينيات",1980:"الثمانينيات",1990:"التسعينيات",2000:"الألفية الجديدة"};
 var DAY0 = Date.UTC(2026,0,1);
+var SHARE_URL = "https://tahaegy.github.io/khammen-el-kora/";
 var LS_KEY = "khammen_v1";
 
 function firstLetter(p){ return String(p.name).trim().charAt(0); }
@@ -348,10 +369,37 @@ function dayNumber(){
   var u = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   return Math.max(1, Math.round((u - DAY0) / 86400000) + 1);
 }
+/* ترتيب اللاعبين في كل دورة: كل لاعب بيظهر مرة واحدة بالظبط قبل ما أي لاعب
+   يتكرر. الدورة = عدد اللاعبين، وترتيبها متولّد من رقمها، فالنتيجة واحدة لكل
+   الناس في نفس اليوم ومن غير خادم. */
+function seedRng(seed){
+  var a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function cycleOrder(cycle, n){
+  var order = [], c, i, j, t, arr, rnd;
+  for (c = 0; c <= cycle; c++) {
+    rnd = seedRng((Math.imul(c + 1, 2654435761) ^ 0x5f356495) >>> 0);
+    arr = [];
+    for (i = 0; i < n; i++) arr.push(i);
+    for (i = n - 1; i > 0; i--) {
+      j = Math.floor(rnd() * (i + 1));
+      t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    /* مفيش لاعب يتكرر في يومين ورا بعض على حدود الدورة */
+    if (c > 0 && n > 1 && arr[0] === order[n - 1]) { t = arr[0]; arr[0] = arr[1]; arr[1] = t; }
+    order = arr;
+  }
+  return order;
+}
 function dayIndex(dayNum, n){
-  var x = Math.imul(dayNum ^ 0x9e3779b9, 2654435761) >>> 0;
-  x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13;
-  return (x >>> 0) % n;
+  var d = Math.max(1, dayNum) - 1;
+  return cycleOrder(Math.floor(d / n), n)[d % n];
 }
 
 /* ---------- storage ---------- */
@@ -382,7 +430,8 @@ var cluesEl = $("clues"), attemptsEl = $("attempts"), formEl = $("guessForm"),
     inputEl = $("guessInput"), fbEl = $("feedback"), badgeEl = $("modeBadge"),
     resultEl = $("resultCard"), scoreEl = $("scoreNum"), answerEl = $("answerName"),
     squaresEl = $("squares"), shareOutEl = $("shareOut"), shareNoteEl = $("shareNote"),
-    statsEl = $("stats"), practiceBtn = $("practiceBtn");
+    statsEl = $("stats"), practiceBtn = $("practiceBtn"),
+    streakLineEl = $("streakLine"), dailyBtn = $("dailyBtn"), freeBtn = $("freeBtn");
 
 function esc(s){
   return String(s).replace(/[&<>"']/g, function(c){
@@ -512,14 +561,17 @@ function finish(){
   render();
 }
 
-function squares(){
+function shareGrid(){
   var out = "";
   for (var i = 0; i < 6; i++) {
     if (i < state.guesses.length) out += "⬛";
-    else if (state.status === "won" && i === state.guesses.length) out += "🟩";
+    else if (state.status === "won" && i === state.guesses.length) out += (state.hint ? "🟨" : "🟩");
     else out += "⬜";
   }
   return out;
+}
+function attemptsUsed(){
+  return state.status === "won" ? state.guesses.length + 1 : 6;
 }
 
 function squaresHtml(){
@@ -535,8 +587,16 @@ function squaresHtml(){
 }
 
 function shareText(){
-  var head = state.mode === "daily" ? ("خمّن اللاعب #" + dayNumber()) : "خمّن اللاعب (تدريب)";
-  return head + "\n" + "\u200E" + scoreFor() + "/6 " + squares();
+  var daily = state.mode === "daily";
+  var lines = [
+    daily ? ("خمّن اللاعب #" + dayNumber()) : "خمّن اللاعب (تدريب)",
+    "\u200E" + shareGrid()
+  ];
+  var score = (state.status === "won" ? attemptsUsed() : "X") + "/6";
+  if (daily) lines.push(score + " · 🔥 متتالية " + getStats().streak);
+  else lines.push(score);
+  lines.push(SHARE_URL);
+  return lines.join("\n");
 }
 
 /* ---------- rendering ---------- */
@@ -595,15 +655,29 @@ function render(){
       ? (used === 1 ? "أحرزته من أول محاولة" : "أحرزته من " + used + " محاولات")
       : "انتهت المحاولات، واللاعب هو";
     squaresEl.innerHTML = squaresHtml();
-    shareOutEl.textContent = "";
-    shareOutEl.hidden = true;
+    shareOutEl.textContent = shareText();
+    shareOutEl.hidden = false;
     shareNoteEl.textContent = "";
     shareNoteEl.className = "note";
+    if (state.mode === "daily") {
+      var st = getStats();
+      streakLineEl.hidden = false;
+      streakLineEl.textContent = st.streak > 0
+        ? ("🔥 متتالية " + (st.streak === 1 ? "يوم واحد" : st.streak + " أيام") + " · أفضل متتالية " + st.best)
+        : "المتتالية اتقطعت النهاردة. العب بكرة وتبدأ من جديد.";
+    } else {
+      streakLineEl.hidden = true;
+      streakLineEl.textContent = "";
+    }
   } else {
     resultEl.hidden = true;
   }
 
   var s = getStats();
+  dailyBtn.className = "modeBtn" + (state.mode === "daily" ? " on" : "");
+  freeBtn.className = "modeBtn" + (state.mode === "practice" ? " on" : "");
+  dailyBtn.textContent = s.streak > 0 ? ("لاعب اليوم · 🔥 " + s.streak) : "لاعب اليوم";
+
   statsEl.textContent = s.played ? ("لعبت " + s.played + " · فزت " + s.won + " · متتالية " + s.streak + " · أفضل " + s.best) : "لم تُكمل جولة يومية بعد";
   practiceBtn.textContent = state.mode === "daily" ? "لاعب عشوائي (تدريب)" : "لاعب عشوائي آخر (تدريب)";
 }
@@ -649,6 +723,23 @@ $("shareBtn").addEventListener("click", function(){
     shareNoteEl.textContent = ok ? "تم نسخ النتيجة إلى الحافظة" : "النسخ التلقائي غير متاح هنا، انسخ النص من الصندوق أعلاه";
     shareNoteEl.className = "note" + (ok ? "" : " bad");
   });
+});
+
+$("waBtn").addEventListener("click", function(){
+  window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
+});
+
+dailyBtn.addEventListener("click", function(){
+  if (state.mode === "daily") { inputEl.focus({preventScroll:true}); return; }
+  startDaily();
+  fbEl.textContent = "";
+  inputEl.focus({preventScroll:true});
+});
+
+freeBtn.addEventListener("click", function(){
+  if (state.mode === "practice") { startPractice(); return; }
+  startPractice();
+  inputEl.focus({preventScroll:true});
 });
 
 practiceBtn.addEventListener("click", function(){ startPractice(); });

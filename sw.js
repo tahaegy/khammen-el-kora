@@ -1,5 +1,5 @@
 /* خمّن اللاعب - service worker */
-var CACHE = "khammen-el-laeb-v1";
+var CACHE = "khammen-el-laeb-v2";
 var ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function(e){
