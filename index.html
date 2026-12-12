@@ -713,6 +713,23 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       }catch(e){}
     });
   }catch(e){}
+  /* installed-app counting: works on iOS too, where appinstalled never fires */
+  try{
+    var isInstalled = false;
+    try{
+      var mm = window.matchMedia;
+      isInstalled = !!((mm && (mm("(display-mode: standalone)").matches || mm("(display-mode: fullscreen)").matches)) || navigator.standalone === true);
+    }catch(e){}
+    if(isInstalled){
+      try{ fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/appopens",{mode:"no-cors",cache:"no-store"}); }catch(e){}
+      try{
+        if(localStorage.getItem("khammen_install_counted")!=="1"){
+          localStorage.setItem("khammen_install_counted","1");
+          fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store"});
+        }
+      }catch(e){}
+    }
+  }catch(e){}
 })();
 </script>
 </body>
