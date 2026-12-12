@@ -116,6 +116,21 @@
     display:inline-block;margin-top:10px;font-size:11.5px;color:var(--green);
     text-decoration:none;border-bottom:1px dotted rgba(34,197,94,.55);cursor:pointer;
   }
+  /* شريط الراعي: مش بيظهر خالص لو مفيش راعي */
+  .sponsor{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin:10px 0 0;padding:8px 12px;border-radius:13px;
+    background:linear-gradient(180deg,#141f33,#0d1626);
+    border:1px solid #2b3d5c;
+    font-size:12.5px;line-height:1.35;
+  }
+  .sponsor-k{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8fa3bf;letter-spacing:.2px}
+  .sponsor-n{
+    font-size:13.5px;font-weight:800;color:#f6d79a;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sponsor-line{font-size:11.5px;color:#8fa3bf;text-align:center;margin:10px 0 0;line-height:1.5}
+  .sponsor-line b{font-weight:800;color:#f6d79a}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -127,6 +142,11 @@
     <span class="badge" id="modeBadge">اليوم</span>
   </header>
   <p class="sub">ست محاولات وخمسة أدلة</p>
+
+  <div class="sponsor" id="sponsorBar" hidden>
+    <span class="sponsor-k">برعاية</span>
+    <span class="sponsor-n" id="sponsorName"></span>
+  </div>
 
   <section class="card" id="gameCard">
     <div id="clues"></div>
@@ -150,6 +170,7 @@
     <pre class="share" id="shareOut"></pre>
     <button class="btn-primary" id="shareBtn" style="width:100%">انسخ النتيجة</button>
     <p class="note" id="shareNote"></p>
+    <p class="sponsor-line" id="resultSponsor" hidden>برعاية <b id="resultSponsorName"></b></p>
   </section>
 
   <section class="card install" id="installCard" hidden>
@@ -170,6 +191,12 @@
 <noscript><p style="text-align:center;color:#fca5a5">اللعبة تحتاج تشغيل JavaScript في المتصفح.</p></noscript>
 
 <script>
+/* ================= الراعي =================
+   اسم المحل الراعي اللي يظهر جوه اللعبة (شريط تحت العنوان + سطر في شاشة النتيجة).
+   سيبه فاضي "" ومش هيظهر أي حاجة خالص، واللعبة تفضل زي ما هي.
+   لما محل يوافق: حط اسمه هنا بالظبط زي ما عايز يظهر، وارفع الملف.            */
+var SPONSOR = "";
+
 var PLAYERS = /*PLAYERS_START*/ [
 {"id":"messi","name":"ليونيل ميسي","pos":"مهاجم","country":"الأرجنتين","born":1987,"c1":"برشلونة","c2":"باريس سان جيرمان","a":["ميسي","ليونيل ميسي","messi","lionel messi"],"src":"Lionel_Messi"},
 {"id":"cristiano","name":"كريستيانو رونالدو","pos":"مهاجم","country":"البرتغال","born":1985,"c1":"مانشستر يونايتد","c2":"ريال مدريد","a":["كريستيانو","كريستيانو رونالدو","cr7","cristiano","cristiano ronaldo"],"src":"Cristiano_Ronaldo"},
@@ -361,6 +388,18 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, function(c){
     return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
   });
+}
+
+/* ---------- sponsor slot ---------- */
+function setSponsor(name){
+  var s = String(name == null ? "" : name).replace(/\s+/g, " ").trim();
+  var bar = $("sponsorBar"), nm = $("sponsorName"),
+      line = $("resultSponsor"), lnm = $("resultSponsorName");
+  if (!bar || !line) return;
+  bar.hidden = !s;
+  line.hidden = !s;
+  nm.textContent = s;
+  lnm.textContent = s;
 }
 
 /* ---------- round setup ---------- */
@@ -699,6 +738,8 @@ function runDemo(){
   var params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
   var mode = params.get("demo");
   if (!mode) return false;
+  var demoSponsor = params.get("sponsor");
+  if (demoSponsor) setSponsor(demoSponsor);
   if (mode === "install") {
     installEvent = {prompt:function(){}, userChoice:Promise.resolve({outcome:"dismissed"})};
     renderInstall(false);
@@ -729,6 +770,7 @@ function runDemo(){
 
 /* ---------- boot ---------- */
 startDaily();
+setSponsor(SPONSOR);
 if (!runDemo()) { inputEl.focus({preventScroll:true}); }
 renderInstall(false);
 setTimeout(function(){ renderInstall(true); }, 1200);
