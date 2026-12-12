@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>العقيلي HiTech × خمّن اللاعب</title>
+<meta name="description" content="نسخة تجريبية من لعبة خمّن اللاعب باسم العقيلي HiTech — اسم المحل جوّه اللعبة، في الشريط وشاشة الفوز وكارت المشاركة.">
+<meta property="og:title" content="العقيلي HiTech × خمّن اللاعب">
+<meta property="og:description" content="اسم محلكم جوّه اللعبة: شريط الراعي، شاشة الفوز، وكارت المشاركة اللي بيتلزق في جروبات واتساب.">
+<meta property="og:image" content="og-hitech.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070d18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060b14; --card:#0f1929; --card2:#121e31; --line:#233650;
+    --txt:#e9eff9; --dim:#93a6c2; --gold:#f5b942; --gold2:#f8d68f;
+    --green:#22c55e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;
+    background:
+      radial-gradient(760px 340px at 78% -6%, rgba(245,185,66,.16) 0%, rgba(245,185,66,0) 62%),
+      radial-gradient(680px 320px at 20% 4%, rgba(34,197,94,.13) 0%, rgba(34,197,94,0) 64%),
+      linear-gradient(180deg,#060b14 0%, #0a1322 58%, #060b14 100%);
+    background-attachment:fixed;
+    color:var(--txt); min-height:100vh; -webkit-text-size-adjust:100%;
+    line-height:1.65;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:22px 18px 40px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:10px}
+  .mark{
+    width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#1a2740,#0d1626);border:1px solid #2b3d5c;
+    font-size:15px;font-weight:900;color:var(--gold);
+  }
+  .brand{display:flex;flex-direction:column;line-height:1.3}
+  .brand b{font-size:15.5px;font-weight:800}
+  .brand span{font-size:11px;color:var(--dim)}
+  .tag{
+    margin-inline-start:auto;font-size:11px;font-weight:700;color:#2b1f04;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));
+    padding:6px 11px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{margin:26px 0 0}
+  .kicker{
+    display:inline-block;font-size:11.5px;font-weight:700;color:var(--gold);
+    background:rgba(245,185,66,.09);border:1px solid rgba(245,185,66,.28);
+    padding:5px 11px;border-radius:999px;
+  }
+  h1{font-size:31px;line-height:1.35;font-weight:900;margin:14px 0 0;letter-spacing:0}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lead{font-size:14px;color:#c2d1e6;margin:12px 0 0}
+  .meta{font-size:11.5px;color:var(--dim);margin:12px 0 0}
+  .meta i{font-style:normal;color:#5f7597;margin:0 7px}
+
+  /* ---------- play card ---------- */
+  .play{margin-top:22px}
+  .playhead{
+    display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#cfe0f7;
+    padding:0 4px 10px;
+  }
+  .live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.16)}
+  .playhead small{margin-inline-start:auto;font-size:11px;font-weight:600;color:#7c90b0}
+  .frame{
+    border:1px solid #2b3d5c;border-radius:22px;overflow:hidden;
+    background:#0a1220;box-shadow:0 18px 46px rgba(0,0,0,.5), 0 0 0 1px rgba(245,185,66,.06) inset;
+  }
+  iframe{display:block;width:100%;height:660px;border:0;background:#070d18}
+  .frame-foot{
+    display:flex;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid #1d2c44;
+    background:#0b1524;font-size:11.5px;color:#8fa3bf;
+  }
+  .frame-foot b{color:var(--gold2);font-weight:800}
+
+  /* ---------- sections ---------- */
+  h2{font-size:19px;font-weight:800;margin:34px 0 0}
+  .h2sub{font-size:12.5px;color:var(--dim);margin:6px 0 0}
+  .list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .item{
+    display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;
+    background:linear-gradient(180deg,var(--card),#0c1524);
+    border:1px solid var(--line);border-radius:18px;padding:14px 15px;
+  }
+  .num{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:#101d31;border:1px solid #2b3d5c;color:var(--gold);
+    font-size:13px;font-weight:900;
+  }
+  .item b{display:block;font-size:14.5px;font-weight:800;margin:0 0 3px}
+  .item p{margin:0;font-size:12.5px;color:#a9bcd6;line-height:1.75}
+
+  /* ---------- offer ---------- */
+  .offer{
+    margin-top:16px;border-radius:22px;padding:20px 18px;
+    background:
+      radial-gradient(420px 160px at 82% 0%, rgba(245,185,66,.18), rgba(245,185,66,0) 70%),
+      linear-gradient(180deg,#141f33,#0d1626);
+    border:1px solid #3a4a68;
+  }
+  .offer .lab{font-size:11px;font-weight:700;color:#8fa3bf}
+  .offer .big{font-size:26px;font-weight:900;margin:6px 0 0;color:#fff}
+  .offer .after{font-size:14px;font-weight:700;color:var(--gold2);margin:6px 0 0}
+  .offer .honest{font-size:12px;color:#a9bcd6;margin:14px 0 0;line-height:1.8;border-top:1px dashed #2b3d5c;padding-top:12px}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:30px;border-top:1px solid #1b2a41;padding-top:16px}
+  .sig{display:flex;align-items:center;gap:10px}
+  .sig .av{
+    width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;
+    background:linear-gradient(160deg,#1d3b28,#101a2c);border:1px solid #2c6b47;color:#9ff0b8;
+  }
+  .sig b{display:block;font-size:13.5px}
+  .sig span{display:block;font-size:11.5px;color:var(--dim)}
+  .fine{font-size:11px;color:#5d7192;margin:14px 0 0;line-height:1.8}
+  .fine a{color:#8fa3bf;text-decoration:none;border-bottom:1px dotted #3a4a68}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="mark">ع</div>
+    <div class="brand"><b>العقيلي HiTech</b><span>قنا</span></div>
+    <div class="tag">عرض رعاية</div>
+  </div>
+
+  <section class="hero">
+    <span class="kicker">نسخة تجريبية معمولة مخصوص ليكم</span>
+    <h1>اسم محلكم <em>جوّه اللعبة</em>، من أول يوم</h1>
+    <p class="lead">
+      «خمّن اللاعب» لعبة يومية: لاعب جديد كل يوم، ست محاولات وخمس أدلة، ونتيجة بتتشارك على واتساب.
+      النسخة اللي تحت شغالة فعلاً، واسم <b>العقيلي HiTech</b> ظاهر جواها. جرّبوها من الموبايل.
+    </p>
+    <p class="meta">من غير تحميل<i>·</i>من غير تسجيل<i>·</i>بتتفتح من لينك واحد</p>
+  </section>
+
+  <section class="play">
+    <div class="playhead">
+      <span class="live"></span> اللعبة شغالة
+      <small>الاسم في الشريط تحت العنوان</small>
+    </div>
+    <div class="frame">
+      <iframe id="game" src="index.html?sponsor=%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D9%84%D9%8A%20HiTech"
+              title="لعبة خمّن اللاعب — نسخة العقيلي HiTech" loading="eager"></iframe>
+      <div class="frame-foot">برعاية <b>العقيلي HiTech</b> — بالظبط زي ما اللاعب هيشوفها</div>
+    </div>
+  </section>
+
+  <h2>إيه اللي بيوصل للراعي</h2>
+  <p class="h2sub">اسم واحد، في تلات أماكن اللاعب بيبصّلها فعلاً.</p>
+  <div class="list">
+    <div class="item">
+      <div class="num">1</div>
+      <div>
+        <b>اسمكم في شريط اللعبة</b>
+        <p>تحت عنوان اللعبة، في وش كل واحد بيفتحها. مش بانر ولا إعلان — جزء من اللعبة نفسها.</p>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">2</div>
+      <div>
+        <b>اسمكم في شاشة الفوز</b>
+        <p>آخر اللعبة، في اللحظة اللي اللاعب بيكسب فيها وبيبقى مبسوط ومصوّر النتيجة.</p>
+      </div>
+    </div>
+    <div class="item">
+      <div class="num">3</div>
+      <div>
+        <b>اسمكم في كارت المشاركة</b>
+        <p>النتيجة اللي بينسخوها ويلزقوها في جروبات واتساب بتطلع وفيها اسمكم مع اللينك.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>العرض</h2>
+  <div class="offer">
+    <p class="lab">لأول شهر</p>
+    <p class="big">مجانًا</p>
+    <p class="after">وبعد كده 250 جنيه في الشهر</p>
+    <p class="honest">
+      اللعبة جديدة وبتكبر، ومش هنحط أرقام مش حقيقية. أحسن حكم إنكم تجربوا شهر كامل مجانًا،
+      وتشوفوا اسمكم وهو بيلعب على موبايلات الناس في قنا.
+    </p>
+  </div>
+
+  <footer>
+    <div class="sig">
+      <div class="av">ط</div>
+      <div><b>طه مجاهد</b><span>جامعة قنا · صاحب اللعبة</span></div>
+    </div>
+    <p class="fine">
+      اللعبة على <a href="./" dir="ltr" style="display:inline-block">tahaegy.github.io/khammen-el-kora</a> — والصفحة دي معمولة مخصوص لعرض الرعاية.
+    </p>
+  </footer>
+
+</div>
+<script>
+/* اللعبة جوه الصفحة: نظبّط طول الإطار على طول محتوى اللعبة نفسها
+   (نفس الأصل، فبنقراه) عشان مفيش حاجة تتقطع ولا سكرول جوه سكرول. */
+(function(){
+  var f = document.getElementById("game");
+  function fit(){
+    try{
+      var d = f.contentDocument;
+      if (!d || !d.body) return;
+      var h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight);
+      if (h > 300) f.style.height = h + "px";
+    }catch(e){}
+  }
+  f.addEventListener("load", function(){
+    fit();
+    setTimeout(fit, 300);
+    setTimeout(fit, 1200);
+    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch(e){}
+  });
+  window.addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>
