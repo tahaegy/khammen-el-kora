@@ -204,6 +204,7 @@
     <button class="btn-primary" id="installBtn" type="button" hidden>ثبّتها بضغطة واحدة</button>
     <p class="install-steps" id="installSteps" hidden></p>
     <a class="install-link" id="installLink" href="#" hidden>جرّب زرار التثبيت تاني</a>
+    <a class="install-link" id="openBrowserBtn" href="#" hidden>افتحها في كروم</a>
   </section>
 
 
@@ -217,6 +218,16 @@
 <noscript><p style="text-align:center;color:#fca5a5">اللعبة تحتاج تشغيل JavaScript في المتصفح.</p></noscript>
 
 <script>
+/* ---------- عدادات المسار (fire-and-forget: مش بتوقف الصفحة ومش بتكسر لو الخدمة وقعت) ---------- */
+var CNT_NS = "khammen-el-laeb-7k2";
+try{
+  var _ns = new URLSearchParams(location.search).get("ns");
+  if (_ns && /^[a-z0-9-]{4,40}$/.test(_ns)) CNT_NS = _ns;
+}catch(e){}
+function cnt(name){
+  try{ fetch("https://abacus.jasoncameron.dev/hit/" + CNT_NS + "/" + name, {mode:"no-cors", cache:"no-store", keepalive:true}); }catch(e){}
+}
+
 /* ================= الراعي =================
    اسم المحل الراعي اللي يظهر جوه اللعبة (شريط تحت العنوان + سطر في شاشة النتيجة).
    سيبه فاضي "" ومش هيظهر أي حاجة خالص، واللعبة تفضل زي ما هي.
@@ -550,6 +561,7 @@ function submitGuess(text){
 
 function finish(){
   var p = PLAYERS[state.idx];
+  cnt("rounds");
   if (state.mode === "daily" && !state.counted) {
     state.counted = true;
     var s = getStats(), dn = dayNumber();
@@ -687,6 +699,7 @@ function render(){
 
   /* البوابة: بعد أول دور كامل، اللعب الجديد مفتوح بس لو اللعبة متثبتة */
   var locked = gateLocked();
+  if (locked && !window.__lockCounted) { window.__lockCounted = true; cnt("locked"); }
   gameCardEl.hidden = locked;
   modeRowEl.hidden = locked;
   dailyBtn.disabled = locked;
@@ -785,6 +798,7 @@ var GATE_KEY = "khammen_gate";
 var installEvent = null;
 var installCard = $("installCard"), installBtn = $("installBtn"),
     installSteps = $("installSteps"), installLink = $("installLink"),
+    openBrowserBtn = $("openBrowserBtn"),
     installTitle = $("installTitle"), installWhy = $("installWhy");
 
 function isStandalone(){
@@ -821,8 +835,35 @@ function isAndroidChrome(){
   if (!/Chrome\/\d+/.test(ua)) return false;
   return !/EdgA|OPR\/|SamsungBrowser|Firefox/.test(ua);
 }
-/* the ask can be acted on here: a live browser prompt, or the iPhone manual path */
-function installAvailable(){ return !!installEvent || isIOS() || isAndroidChrome(); }
+/* سفاري على الآيفون بس هو اللي فيه «إضافة إلى الشاشة الرئيسية»؛ كروم/فايرفوكس على iOS لأ */
+function isIOSSafari(){
+  if (!isIOS()) return false;
+  var ua = navigator.userAgent || "";
+  if (!/Safari\//.test(ua)) return false;
+  return !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+}
+/* متصفحات جوّه تطبيقات (واتساب/فيسبوك/انستجرام/تليجرام): beforeinstallprompt مش بيطلع فيها
+   أصلاً، ومفيش قائمة متصفح تنفع، فالتثبيت من جواها مستحيل. مينفعش نقفل اللعب على حد فيها. */
+function isInAppBrowser(){
+  var ua = navigator.userAgent || "";
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|musical_ly|BytedanceWebview|Twitter|Pinterest|TikTok/i.test(ua)) return true;
+  if (/; wv\)/.test(ua)) return true;                  /* Android WebView */
+  if (isIOS() && !/Safari\//.test(ua)) return true;    /* iOS WebView */
+  return false;
+}
+/* إيه نوع طريق التثبيت المتاح هنا؟ */
+function installPathKind(){
+  if (installEvent) return "prompt";                    /* أندرويد كروم: نافذة التثبيت جاهزة */
+  if (isInAppBrowser()) return "inapp";                 /* جوّه واتساب/فيسبوك: مفيش تثبيت */
+  if (isAndroidChrome()) return "chrome";               /* كروم أندرويد: قائمة المتصفح فيها «تثبيت التطبيق» */
+  if (isIOSSafari()) return "ios";                      /* سفاري آيفون: زر المشاركة */
+  return "none";                                        /* متصفح مالوش تثبيت خالص */
+}
+/* the ask can be acted on here: a live browser prompt, the Chrome menu, or the iPhone share sheet */
+function installAvailable(){
+  var k = installPathKind();
+  return k === "prompt" || k === "chrome" || k === "ios";
+}
 /* البوابة بتقفل بس لو اللاعب عنده طريقة يثبت بيها، عشان محدش يتقفل عليه اللعب */
 function gateLocked(){ return gateOn() && !installedAlready() && installAvailable(); }
 
@@ -832,9 +873,11 @@ function renderInstall(over){
   installBtn.hidden = true;
   installSteps.hidden = true;
   installLink.hidden = true;
+  openBrowserBtn.hidden = true;
   if (installedAlready()) { if (gateOn()) setGate(false); return; }
   if (!gateOn()) return;
   installCard.hidden = false;
+  if (!window.__cardCounted) { window.__cardCounted = true; cnt("card"); }
   var finished = (typeof over === "boolean") ? over : (state.status !== "playing");
   if (finished) {
     installTitle.textContent = "متضيّعش متتاليتك";
@@ -844,15 +887,32 @@ function renderInstall(over){
     installWhy.textContent = "دورك النهاردة خلص. لاعب جديد كل يوم، والتثبيت هو اللي يفتح لك دور بكرة ويحفظ متتاليتك.";
   }
   if (installEvent) { installBtn.hidden = false; return; }
+  var kind = installPathKind();
+  if (kind === "inapp" || kind === "none") {
+    /* مفيش تثبيت من هنا: بنوريه إزاي يفتحها في متصفح حقيقي، واللعب مش بيتقفل عليه */
+    if (kind === "none" && isIOS()) {
+      installSteps.textContent = "التثبيت مش متاح في المتصفح ده على الآيفون. افتح اللعبة في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».";
+    } else if (isIOS()) {
+      installSteps.textContent = "إنت جوّه متصفح جوه تطبيق، والتثبيت مش شغال من هنا. اضغط «⋯» فوق ← «فتح في سفاري»، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».";
+    } else if (/Android/.test(navigator.userAgent || "")) {
+      installSteps.textContent = "التثبيت مش شغال من المتصفح اللي إنت فيه. اضغط الزرار اللي تحت يفتحها في كروم، وثبّتها من هناك.";
+      openBrowserBtn.href = "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end";
+      openBrowserBtn.hidden = false;
+    } else {
+      installSteps.textContent = "المتصفح ده مش بيثبّت تطبيقات. افتح اللعبة في كروم أو سفاري وثبّتها من هناك، ومتتاليتك هتفضل محفوظة.";
+    }
+    installSteps.hidden = false;
+    return;
+  }
   if (installState() === "dismissed") {
     installSteps.textContent = "النافذة اتقفلت من غير تثبيت. اضغط «جرّب زرار التثبيت تاني» تحت، أو من قائمة المتصفح (⋮) اختار «تثبيت التطبيق».";
-  } else if (isIOS()) {
+  } else if (kind === "ios") {
     installSteps.textContent = "على الآيفون: اضغط زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح اللعبة من الأيقونة.";
   } else {
     installSteps.textContent = "من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
   }
   installSteps.hidden = false;
-  if (!isIOS()) installLink.hidden = false;
+  if (kind !== "ios") installLink.hidden = false;
 }
 
 window.addEventListener("beforeinstallprompt", function(e){
@@ -869,6 +929,7 @@ window.addEventListener("appinstalled", function(){
   render();
 });
 installBtn.addEventListener("click", function(){
+  cnt("btn");
   var ev = installEvent;
   if (!ev || typeof ev.prompt !== "function") { installEvent = null; renderInstall(); return; }
   installEvent = null;                 /* الـprompt بيتفعّل مرة واحدة بس */
@@ -880,11 +941,11 @@ installBtn.addEventListener("click", function(){
     choice.then(function(c){
       if (c && c.outcome === "accepted") { markInstall("installed"); setGate(false); }
       else { markInstall("dismissed"); }
-      renderInstall();
-    }, function(){ markInstall("dismissed"); renderInstall(); });
+      render();                       /* التثبيت نجح؟ اللعب يرجع يفتح على طول من غير ريلود */
+    }, function(){ markInstall("dismissed"); render(); });
   } else {
     markInstall("dismissed");
-    renderInstall();
+    render();
   }
 });
 /* نافذة اتقفلت من غير تثبيت؟ إعادة التحميل بترجّع الـprompt من جديد */
@@ -939,6 +1000,7 @@ try{
   var qSponsor = new URLSearchParams(location.search).get("sponsor");
   if (qSponsor) setSponsor(qSponsor);
 }catch(err){}
+if (isInAppBrowser()) cnt("webview");
 if (!runDemo()) { inputEl.focus({preventScroll:true}); }
 /* give beforeinstallprompt a moment, then re-render so the gate and steps match */
 setTimeout(function(){ render(); }, 2500);
@@ -952,7 +1014,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 </script>
 <script>
 (function(){
-  try{ fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/opens",{mode:"no-cors",cache:"no-store"}); }catch(e){}
+  cnt("opens");
   try{
     window.addEventListener("appinstalled", function(){
       try{
