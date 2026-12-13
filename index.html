@@ -859,13 +859,20 @@ function installPathKind(){
   if (isIOSSafari()) return "ios";                      /* سفاري آيفون: زر المشاركة */
   return "none";                                        /* متصفح مالوش تثبيت خالص */
 }
-/* the ask can be acted on here: a live browser prompt, the Chrome menu, or the iPhone share sheet */
-function installAvailable(){
-  var k = installPathKind();
-  return k === "prompt" || k === "chrome" || k === "ios";
+/* البوابة قافلة في كل المتصفحات. مفيش لعب تاني غير بعد تثبيت حقيقي.
+   اللي جوّه واتساب/فيسبوك بنوريه زرار يفتحه في كروم، واللعب يفضل مقفول عليه لحد ما يثبت. */
+function gateLocked(){ return gateOn() && !installedAlready(); }
+
+var APP_URL = "https://tahaegy.github.io/khammen-el-kora/";
+var OPEN_MODE = "";
+function setOpenBtn(mode, label){
+  OPEN_MODE = mode;
+  openBrowserBtn.textContent = label;
+  openBrowserBtn.href = (mode === "chrome")
+    ? "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end"
+    : "#";
+  openBrowserBtn.hidden = false;
 }
-/* البوابة بتقفل بس لو اللاعب عنده طريقة يثبت بيها، عشان محدش يتقفل عليه اللعب */
-function gateLocked(){ return gateOn() && !installedAlready() && installAvailable(); }
 
 function renderInstall(over){
   if (!installCard) return;
@@ -889,30 +896,33 @@ function renderInstall(over){
   if (installEvent) { installBtn.hidden = false; return; }
   var kind = installPathKind();
   if (kind === "inapp" || kind === "none") {
-    /* مفيش تثبيت من هنا: بنوريه إزاي يفتحها في متصفح حقيقي، واللعب مش بيتقفل عليه */
-    if (kind === "none" && isIOS()) {
-      installSteps.textContent = "التثبيت مش متاح في المتصفح ده على الآيفون. افتح اللعبة في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».";
-    } else if (isIOS()) {
-      installSteps.textContent = "إنت جوّه متصفح جوه تطبيق، والتثبيت مش شغال من هنا. اضغط «⋯» فوق ← «فتح في سفاري»، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».";
+    /* مفيش تثبيت من جوّه المتصفح ده: بنفتح له طريق حقيقي لمتصفح يثبت، واللعب فاضل مقفول */
+    if (isIOS()) {
+      installSteps.textContent = "إنت جوّه متصفح جوه تطبيق، والتثبيت مش شغال من هنا. انسخ اللينك والصقه في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية». اللعب مش هيكمل غير بعد التثبيت.";
+      setOpenBtn("copy", "انسخ اللينك");
     } else if (/Android/.test(navigator.userAgent || "")) {
-      installSteps.textContent = "التثبيت مش شغال من المتصفح اللي إنت فيه. اضغط الزرار اللي تحت يفتحها في كروم، وثبّتها من هناك.";
-      openBrowserBtn.href = "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end";
-      openBrowserBtn.hidden = false;
+      installSteps.textContent = "التثبيت مش شغال من المتصفح اللي إنت فيه. افتحها في كروم وثبّتها من هناك — اللعب مش هيكمل غير بعد التثبيت.";
+      setOpenBtn("chrome", "افتحها في كروم");
     } else {
-      installSteps.textContent = "المتصفح ده مش بيثبّت تطبيقات. افتح اللعبة في كروم أو سفاري وثبّتها من هناك، ومتتاليتك هتفضل محفوظة.";
+      installSteps.textContent = "المتصفح ده مش بيثبّت تطبيقات. افتح اللعبة في كروم أو سفاري وثبّتها عشان تكمل لعب.";
+      installLink.hidden = false;
     }
+    installSteps.hidden = false;
+    return;
+  }
+  if (kind === "ios") {
+    installSteps.textContent = "على الآيفون: اضغط «زر المشاركة» تحت ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح اللعبة من الأيقونة. اللعب مش هيكمل غير بعد التثبيت.";
+    setOpenBtn("share", "زر المشاركة");
     installSteps.hidden = false;
     return;
   }
   if (installState() === "dismissed") {
     installSteps.textContent = "النافذة اتقفلت من غير تثبيت. اضغط «جرّب زرار التثبيت تاني» تحت، أو من قائمة المتصفح (⋮) اختار «تثبيت التطبيق».";
-  } else if (kind === "ios") {
-    installSteps.textContent = "على الآيفون: اضغط زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح اللعبة من الأيقونة.";
   } else {
     installSteps.textContent = "من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
   }
   installSteps.hidden = false;
-  if (kind !== "ios") installLink.hidden = false;
+  installLink.hidden = false;
 }
 
 window.addEventListener("beforeinstallprompt", function(e){
@@ -948,6 +958,18 @@ installBtn.addEventListener("click", function(){
     render();
   }
 });
+/* زرار «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
+openBrowserBtn.addEventListener("click", function(e){
+  if (OPEN_MODE === "chrome") return;              /* intent:// بيفتح كروم لوحده */
+  e.preventDefault();
+  if (OPEN_MODE === "share" && navigator.share) {
+    try{ navigator.share({title:"خمّن اللاعب", text:"لاعب جديد كل يوم", url:APP_URL}); return; }catch(err){}
+  }
+  try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(APP_URL); }catch(err){}
+  installSteps.textContent = "اللينك: " + APP_URL + " — انسخه والصقه في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».";
+  installSteps.hidden = false;
+});
+
 /* نافذة اتقفلت من غير تثبيت؟ إعادة التحميل بترجّع الـprompt من جديد */
 installLink.addEventListener("click", function(e){
   e.preventDefault();
