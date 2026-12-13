@@ -1,5 +1,6 @@
-/* خمّن اللاعب - service worker */
-var CACHE = "khammen-el-laeb-v2";
+/* خمّن اللاعب - service worker
+   كل ما رقم النسخة هنا يتغيّر، الكاش القديم بيتشال بالكامل والملفات تتحمّل من جديد. */
+var CACHE = "khammen-el-laeb-v3";
 var ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function(e){
@@ -27,23 +28,36 @@ self.addEventListener("fetch", function(e){
   try { url = new URL(req.url); } catch(err){ return; }
   if (url.origin !== self.location.origin) return;
 
-  /* the page itself: fresh copy when online, cached shell when offline */
+  /* رقم النسخة: من الشبكة دايماً، عمره ما يتخزن ولا يتقرا من كاش */
+  if (url.pathname.slice(-10) === "build.json") {
+    e.respondWith(
+      fetch(req, {cache: "no-store"}).catch(function(){
+        return new Response("{}", {headers: {"Content-Type": "application/json"}});
+      })
+    );
+    return;
+  }
+
+  /* الصفحة نفسها: من الشبكة على طول مع تخطي كاش المتصفح، والنسخة المخزنة للاوفلاين بس */
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req)
+      fetch(req, {cache: "no-store"})
         .then(function(res){
-          var copy = res.clone();
-          caches.open(CACHE).then(function(c){ c.put(req, copy); });
+          if (res && res.status === 200 && res.type === "basic") {
+            var copy = res.clone();
+            caches.open(CACHE).then(function(c){ c.put(req, copy); });
+          }
           return res;
         })
         .catch(function(){
-          return caches.match(req).then(function(hit){ return hit || caches.match("index.html"); });
+          return caches.match(req, {ignoreSearch: true})
+            .then(function(hit){ return hit || caches.match("index.html"); });
         })
     );
     return;
   }
 
-  /* everything else: cache first, then network */
+  /* الباقي: الكاش الأول، وبعده الشبكة */
   e.respondWith(
     caches.match(req, {ignoreSearch: true}).then(function(hit){
       if (hit) return hit;
