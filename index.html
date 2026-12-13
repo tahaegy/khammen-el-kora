@@ -103,6 +103,8 @@
   footer{margin-top:16px;text-align:center}
   .stats{font-size:12px;color:var(--dim);margin:0 0 10px}
   .foot-note{font-size:11px;color:#5d7192;margin:12px 0 0;line-height:1.6}
+  .build-line{font-size:10.5px;color:#4d5f7c;margin:10px 0 0;line-height:1.6}
+  .build-line a{color:#7fb0f0;text-decoration:none;border-bottom:1px dotted rgba(127,176,240,.5);cursor:pointer}
   .install{
     margin-top:14px;text-align:center;
     border-color:#2c6b47;
@@ -218,12 +220,16 @@
     <p class="stats" id="stats"></p>
     <button class="btn-ghost" id="practiceBtn">لاعب عشوائي (تدريب)</button>
     <p class="foot-note">لعبة يومية بلا خادم ولا تسجيل دخول. نتيجتك محفوظة في متصفحك فقط، واللاعب نفسه لكل الناس في نفس اليوم.</p>
+    <p class="build-line"><span id="buildStamp"></span><a id="buildUpdate" href="#" hidden>فيه نسخة أحدث — حدّث</a></p>
   </footer>
 </main>
 
 <noscript><p style="text-align:center;color:#fca5a5">اللعبة تحتاج تشغيل JavaScript في المتصفح.</p></noscript>
 
 <script>
+/* ---------- رقم النسخة الظاهرة على الشاشة ---------- */
+var BUILD = "12";   /* ↑ الوحيد اللي بيتغيّر مع كل نشرة، وبيتقارن بملف build.json على السيرفر */
+
 /* ---------- عدادات المسار (fire-and-forget: مش بتوقف الصفحة ومش بتكسر لو الخدمة وقعت) ---------- */
 var CNT_NS = "khammen-el-laeb-7k2";
 try{
@@ -1046,6 +1052,11 @@ function runDemo(){
 }
 
 /* ---------- boot ---------- */
+try{
+  window.__BUILD = BUILD;
+  var stampEl = document.getElementById("buildStamp");
+  if (stampEl) stampEl.textContent = "نسخة " + BUILD;
+}catch(e){}
 reconcileInstall();   /* فلاج تثبيت قديم مش دليل إن اللعبة لسه متثبتة */
 startDaily();
 setSponsor(SPONSOR);
@@ -1063,7 +1074,10 @@ setTimeout(function(){ render(); }, 2500);
 /* ---------- installable app ---------- */
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    /* updateViaCache:"none" = سكربت الـSW نفسه ميتقراش من كاش المتصفح، فالتحديث يوصل على طول */
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"})
+      .then(function(reg){ try{ reg.update(); }catch(e){} })
+      .catch(function(){});
   });
 }
 </script>
@@ -1097,6 +1111,28 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     }
   }catch(e){}
 })();
+/* ---------- فيه نسخة أحدث على السيرفر؟ ---------- */
+/* الفوتر بيعرض «نسخة N». لو السيرفر عنده رقم أكبر، يظهر لينك تحديث صغير.
+   التحديث بيمسح الكاش ويحمّل الصفحة بلينك جديد (?v=N) عشان يعدّي أي كاش قديم. */
+try{
+  setTimeout(function(){
+    if (!window.fetch || !window.BUILD) return;
+    fetch("build.json?ts=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j || !j.build || String(j.build) === String(window.BUILD)) return;
+        var a = document.getElementById("buildUpdate");
+        if (!a) return;
+        a.hidden = false;
+        a.onclick = function(ev){
+          ev.preventDefault();
+          try{ if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); }catch(err){}
+          location.replace(location.pathname + "?v=" + encodeURIComponent(j.build));
+        };
+      })
+      .catch(function(){});
+  }, 3000);
+}catch(e){}
 </script>
 </body>
 </html>
