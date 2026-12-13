@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أماكن الرعاية — خمّن اللاعب</title>
+<meta name="description" content="10 أماكن رعاية في لعبة خمّن اللاعب، كل واحد بصورة على شاشة اللعبة نفسها: مكان واحد جوّه اللعب، والتسعة الباقيين بين الجولات وعلى الصفحات والصور.">
+<meta property="og:title" content="أماكن الرعاية — خمّن اللاعب">
+<meta property="og:description" content="10 أماكن تبيعها لمحلات، بصور على شاشة اللعبة نفسها. مكان واحد بس جوّه اللعب.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070d18">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070d18; --card:#121c30; --card2:#17233a; --line:#243350;
+    --txt:#e9eff9; --dim:#93a6c2; --gold:#f5b942; --gold2:#f6d79a; --green:#22c55e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;
+    background:
+      radial-gradient(900px 420px at 50% -8%, #12351f 0%, rgba(18,53,31,0) 62%),
+      linear-gradient(180deg,#070d18 0%, #0a1220 55%, #070d18 100%);
+    color:var(--txt); min-height:100vh; -webkit-text-size-adjust:100%; line-height:1.7;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:20px 16px 44px}
+
+  .topbar{display:flex;align-items:center;gap:10px}
+  .mark{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#1b2b45,#101a2c);border:1px solid var(--line);font-size:18px}
+  .brand{display:flex;flex-direction:column;line-height:1.3}
+  .brand b{font-size:15.5px;font-weight:800}
+  .brand span{font-size:11px;color:var(--dim)}
+  .tag{margin-inline-start:auto;font-size:11px;font-weight:700;color:#052b13;
+    background:linear-gradient(180deg,#2ee06a,#17a34a);padding:6px 11px;border-radius:999px;white-space:nowrap}
+
+  h1{font-size:27px;line-height:1.4;font-weight:900;margin:22px 0 0}
+  .lead{font-size:13.5px;color:#c2d3e8;margin:10px 0 0}
+  .lead b{color:#fff}
+
+  .notice{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;
+    background:linear-gradient(180deg,rgba(245,185,66,.10),rgba(245,185,66,.03));
+    border:1px dashed rgba(245,185,66,.42);border-radius:16px;padding:12px 14px}
+  .notice .ic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(245,185,66,.16);border:1px solid rgba(245,185,66,.4);color:var(--gold);font-size:13px;font-weight:900}
+  .notice p{margin:0;font-size:12px;color:#c8d6e8;line-height:1.85}
+  .notice b{color:#fff}
+
+  h2{font-size:18px;font-weight:800;margin:30px 0 0}
+  .h2sub{font-size:12px;color:var(--dim);margin:5px 0 0}
+
+  .slot{background:linear-gradient(180deg,var(--card),#0f1829);border:1px solid var(--line);
+    border-radius:20px;padding:13px;margin-top:14px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+  .slot.inplay{border-color:rgba(245,185,66,.55);box-shadow:0 12px 30px rgba(0,0,0,.4), 0 0 0 1px rgba(245,185,66,.18) inset}
+  .head{display:flex;align-items:center;gap:9px;padding:0 2px 10px}
+  .num{width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+    background:#0b1c33;border:1px solid #2b3d5c;color:var(--gold2);font-size:12.5px;font-weight:900}
+  .head b{font-size:14.5px;font-weight:800}
+  .pill{margin-inline-start:auto;font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .pill.now{color:#052b13;background:linear-gradient(180deg,#2ee06a,#17a34a)}
+  .pill.new{color:#3a2603;background:linear-gradient(180deg,#ffd479,#e0a021)}
+  .pill.one{color:#2b1f04;background:linear-gradient(180deg,#ffe6a8,#f5b942)}
+  .shot{display:block;width:100%;border-radius:14px;border:1px solid #1d2b44;background:#070d18}
+  .cap{font-size:12px;color:#a9bcd6;margin:10px 2px 0;line-height:1.8}
+  .cap b{color:#e9eff9;font-weight:800}
+  .cap .k{color:var(--gold2);font-weight:800}
+  .cap + .cap{margin-top:4px}
+
+  .rules{background:linear-gradient(180deg,#141f33,#0d1626);border:1px solid #2b3d5c;border-radius:16px;
+    padding:13px 15px;margin-top:16px}
+  .rules p{margin:0;font-size:12.5px;color:#c8d6e8;line-height:1.9}
+  .rules p + p{margin-top:6px}
+  .rules b{color:var(--gold2)}
+
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:11.5px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #1d2b44;vertical-align:top}
+  th{color:var(--dim);font-weight:700;font-size:11px}
+  td b{color:#fff;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  .foot{font-size:11.5px;color:#7d90ad;text-align:center;margin-top:22px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="mark">⚽</div>
+    <div class="brand"><b>خمّن اللاعب</b><span>أماكن الرعاية</span></div>
+    <span class="tag">10 أماكن</span>
+  </div>
+
+  <h1>عشرة أماكن تبيعها، ومكان واحد بس جوّه اللعب</h1>
+  <p class="lead">كل صورة تحت هي شاشة من اللعبة نفسها، مش رسم. <b>مفيش دوران ومفيش تبديل بالأيام</b>: كل اللاعبين بيشوفوا كل الأسماء، في كل جولة. الأماكن مرتبة من الأقوى للأخف.</p>
+
+  <div class="notice">
+    <div class="ic">!</div>
+    <p><b>الصور معمولة على اللعبة الحقيقية.</b> الأماكن اللي مكتوب عليها «جديد» محتاجة شغل برمجة بسيط قبل ما تشتغل — الشكل اللي في الصورة هو اللي هيطلع بالظبط. <b>الأسعار مش في الصفحة دي</b>، إنت اللي تحددها.</p>
+  </div>
+
+  <h2>جوّه اللعب — مكان واحد بس</h2>
+  <p class="h2sub">ده المكان الوحيد اللي اللاعب بيشوفه وهو بيلعب. عشان كده هو الأقوى، وعشان كده هو واحد بس.</p>
+
+  <div class="slot inplay">
+    <div class="head">
+      <div class="num">1</div>
+      <b>شريط الراعي تحت عنوان اللعبة</b>
+      <span class="pill one">جوّه اللعب</span>
+    </div>
+    <img class="shot" src="1-slot-01-inplay.png" alt="شريط الراعي جوّه اللعبة بتلات أسماء">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> أول ما اللعبة تفتح، قبل أول تخمين، ومع كل تخمين. تحت العنوان وفوق الأدلة — مش بيغطي دليل ولا خانة الكتابة.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> أقل مكان في اللعبة كلها بيتطفّش منه، لأنه سطر واحد رفيع وشكله جزء من اللعبة مش إعلان.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">1ب</div>
+      <b>الشريط مع 1 / 2 / 3 / 4 أسماء</b>
+      <span class="pill now">قاعدة العرض</span>
+    </div>
+    <img class="shot" src="2-slot-01b-counts.png" alt="شكل الشريط مع اسم واحد واسمين وتلاتة وأربعة">
+    <p class="cap"><span class="k">القاعدة:</span> اسم واحد، اسمين، وتلاتة على سطر واحد بيفصل بينهم نقطة. أربعة وأكتر: سطرين صغيرين بالكتير، ومش بنقطع اسم حد.</p>
+    <p class="cap"><span class="k">خد بالك:</span> كل ما الأسماء تزيد، كل اسم بيبقى أصغر وأقل وضوح — ده الحد اللي بعده الشريط بيبقى زحمة.</p>
+  </div>
+
+  <h2>بين الجولات — بعد ما اللاعب يخلص</h2>
+  <p class="h2sub">شاشات اللاعب بيمر عليها بعد الجولة، مش وهو بيلعب.</p>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">2</div>
+      <b>سطر في شاشة الفوز</b>
+      <span class="pill now">موجود</span>
+    </div>
+    <img class="shot" src="3-slot-02-win.png" alt="سطر برعاية في آخر كارت الفوز">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> آخر كارت النتيجة لما اللاعب يكسب، تحت زراير المشاركة.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. اللاعب مبسوط في اللحظة دي، والسطر تحت كل حاجة تانية.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">3</div>
+      <b>سطر في شاشة الخسارة</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="4-slot-03-loss.png" alt="سطر برعاية تحت اسم اللاعب في شاشة الخسارة">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> لما المحاولات تخلص واللاعب يخسر، تحت اسم اللاعب اللي كان هو.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ، بس اللاعب هنا مش مبسوط — السطر بيمرّ عليه بسرعة.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">4</div>
+      <b>سطر في كارت «متضيّعش متتاليتك»</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="5-slot-04-next.png" alt="سطر برعاية في أول كارت اللاعب الجديد بكرة">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> بعد الجولة، في الكارت اللي بيقول للاعب إن فيه لاعب جديد بكرة وإن التثبيت بيحفظ متتاليته.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. ده الكارت اللي اللاعب بيقف عنده أطول وقت، فالسطر بياخد وقته في القراية.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">9</div>
+      <b>سطر تحت زرار التثبيت</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="10-slot-09-install.png" alt="سطر برعاية تحت زرار تثبيت اللعبة">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> نفس الكارت، تحت زرار «ثبّتها بضغطة واحدة» — اللاعب بيبص للزرار ده بالظبط.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. سطر صغير تحت الزرار، وبيتقري كأنه جزء من الكارت.</p>
+  </div>
+
+  <h2>الصور اللي بتتشير بره اللعبة</h2>
+  <p class="h2sub">دي بتوصل لناس مش بتلعب كمان، لأنها بتمشي في جروبات واتساب.</p>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">5</div>
+      <b>صف الأسماء تحت كارت المشاركة (الصورة)</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="6-slot-05-sharecard.png" alt="كارت صورة للنتيجة وفي آخره صف برعاية">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> لما اللاعب يشارك نتيجته كصورة في واتساب. اللعبة دلوقتي بتشارك نص بس، فالكارت ده محتاج يتضاف.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ خالص — الصورة دي مش جوّه اللعبة، وهي أوسع مكان وصولاً: بتوصل ناس مش بتلعب.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">6</div>
+      <b>سطر جوّه رسالة الواتساب</b>
+      <span class="pill now">موجود</span>
+    </div>
+    <img class="shot" src="7-slot-06-watext.png" alt="رسالة واتساب فيها سطر برعاية بين النتيجة واللينك">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> في نص النتيجة اللي بيتنسخ ويتبعت على واتساب، بين النقاط واللينك. الخط الأصفر في الصورة علامة عليّا، مش جزء من الرسالة.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. سطر واحد في آخر رسالة اللاعب هو اللي بيعتها بنفسه.</p>
+  </div>
+
+  <h2>الصفحات</h2>
+  <p class="h2sub">صفحات بتتفتح على مهل، مش أثناء اللعب.</p>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">7</div>
+      <b>بلوك «راعي الصفحة» فوق الإحصائيات</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="8-slot-07-stats.png" alt="بلوك راعي الصفحة فوق سطر الإحصائيات في آخر الصفحة">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> آخر الصفحة، فوق سطر إحصائيات اللاعب — ونفس المكان هو اللي هيشيل لوحة المتصدرين لما تتعمل.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. تحت كل حاجة، واللاعب بيوصله بس لو نزل لآخر الصفحة.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">8</div>
+      <b>بلوك في صفحة «إزاي تلعب»</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="9-slot-08-howto.png" alt="صفحة إزاي تلعب وفي آخرها بلوك رعاية">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> في صفحة الشرح، تحت خطوات اللعب — الصفحة دي لسه محتاجة تتعمل.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> لأ. صفحة بيقراها اللاعب الجديد مرة واحدة، والبلوك في آخرها.</p>
+  </div>
+
+  <div class="slot">
+    <div class="head">
+      <div class="num">10</div>
+      <b>صفحة الرعاة</b>
+      <span class="pill new">جديد</span>
+    </div>
+    <img class="shot" src="11-slot-10-sponsors.png" alt="صفحة فيها كل الرعاة الحاليين">
+    <p class="cap"><span class="k">بيظهر إمتى:</span> صفحة واحدة فيها كل الرعاة الحاليين، بلينك لكل محل. بتتبعت للمحل الجديد كدليل، وبتخلي الراعي الحالي شايف نفسه مع الباقي.</p>
+    <p class="cap"><span class="k">بيطفّش؟</span> مش على اللاعب أصلاً — دي صفحة بتتبعت بره اللعبة.</p>
+  </div>
+
+  <h2>القواعد اللي ماشية على الكل</h2>
+  <div class="rules">
+    <p><b>مكان واحد جوّه اللعب.</b> الشريط بس. باقي الأماكن كلها بعد الجولة أو على صفحات وصور.</p>
+    <p><b>مفيش دوران.</b> كل اللاعبين بيشوفوا كل الأسماء في كل جولة. مفيش راعي بياخد يوم حد تاني.</p>
+    <p><b>مفيش حاجة فوق اللغز.</b> مفيش مكان بيغطي الأدلة ولا خانة الكتابة ولا زرار التخمين.</p>
+  </div>
+
+  <h2>الخلاصة في جدول</h2>
+  <table>
+    <tr><th>المكان</th><th>بيظهر إمتى</th><th>قد إيه بيطفّش</th><th>بيوصل لمين</th></tr>
+    <tr><td><b>1. الشريط</b></td><td>وهو بيلعب</td><td>الأخف جوّه اللعب</td><td>كل لاعب</td></tr>
+    <tr><td><b>2. الفوز</b></td><td>بعد ما يكسب</td><td>خفيف</td><td>اللي بيكسب</td></tr>
+    <tr><td><b>3. الخسارة</b></td><td>بعد ما يخسر</td><td>خفيف</td><td>اللي بيخسر</td></tr>
+    <tr><td><b>4. كارت بكرة</b></td><td>بعد الجولة</td><td>خفيف</td><td>اللي بيكمل</td></tr>
+    <tr><td><b>5. كارت المشاركة</b></td><td>وقت المشاركة</td><td>مش جوّه اللعبة</td><td>جروبات واتساب</td></tr>
+    <tr><td><b>6. رسالة واتساب</b></td><td>وقت المشاركة</td><td>مش جوّه اللعبة</td><td>جروبات واتساب</td></tr>
+    <tr><td><b>7. الإحصائيات</b></td><td>آخر الصفحة</td><td>خفيف جدًا</td><td>اللي بيوصل لآخرها</td></tr>
+    <tr><td><b>8. إزاي تلعب</b></td><td>صفحة الشرح</td><td>مش على اللاعب اليومي</td><td>اللاعب الجديد</td></tr>
+    <tr><td><b>9. زرار التثبيت</b></td><td>بعد الجولة</td><td>خفيف</td><td>اللي بيثبت اللعبة</td></tr>
+    <tr><td><b>10. صفحة الرعاة</b></td><td>بره اللعبة</td><td>مش على اللاعب</td><td>المحلات والناس</td></tr>
+  </table>
+
+  <p class="foot">الأسعار مش في الصفحة دي — إنت اللي تحددها. اللعبة الحالية شغالة زي ما هي، والصفحة دي عرض مش تغيير.</p>
+</div>
+</body>
+</html>
