@@ -966,6 +966,7 @@ installBtn.addEventListener("click", function(){
 });
 /* زرار «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
 openBrowserBtn.addEventListener("click", function(e){
+  cnt("openbtn");                                  /* حد ضغط «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
   if (OPEN_MODE === "chrome") return;              /* intent:// بيفتح كروم لوحده */
   e.preventDefault();
   if (OPEN_MODE === "share" && navigator.share) {
