@@ -128,6 +128,23 @@
     display:inline-block;margin-top:10px;font-size:11.5px;color:var(--green);
     text-decoration:none;border-bottom:1px dotted rgba(34,197,94,.55);cursor:pointer;
   }
+  /* شريط تثبيت صغير تحت كارت اللعب، ظاهر وإنت بتلعب */
+  .installStrip{
+    display:flex;align-items:center;gap:8px;
+    margin:10px 0 0;padding:7px 10px;border-radius:13px;
+    background:linear-gradient(180deg,#101d31,#0c1524);
+    border:1px solid #26394f;
+  }
+  .installStrip p{
+    flex:1;min-width:0;margin:0;font-size:11.5px;line-height:1.45;color:#9db2ce;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .installStrip button{
+    flex:0 0 auto;padding:7px 14px;font-size:12px;font-weight:800;border-radius:10px;
+    background:linear-gradient(180deg,#2ee06a,#17a34a);color:#04240f;
+  }
+  .installStrip button:active{transform:translateY(1px)}
+  .stripNote{font-size:11px;color:#8fa3bf;margin:7px 2px 0;line-height:1.65}
   .modeBtn[disabled]{opacity:.45}
   /* شريط الراعي: مش بيظهر خالص لو مفيش راعي */
   .sponsor{
@@ -192,6 +209,12 @@
     </div>
   </section>
 
+  <div class="installStrip" id="installStrip" hidden>
+    <p id="stripText">ثبّت اللعبة تفضل على شاشتك</p>
+    <button id="stripBtn" type="button">تثبيت</button>
+  </div>
+  <p class="stripNote" id="stripNote" hidden></p>
+
   <section class="card result" id="resultCard" hidden>
     <div class="score"><b id="scoreNum">0</b><span>من 6 نقاط</span></div>
     <div class="answer"><small id="answerLabel">اللاعب</small><span id="answerName"></span></div>
@@ -228,7 +251,7 @@
 
 <script>
 /* ---------- رقم النسخة الظاهرة على الشاشة ---------- */
-var BUILD = "12";   /* ↑ الوحيد اللي بيتغيّر مع كل نشرة، وبيتقارن بملف build.json على السيرفر */
+var BUILD = "13";   /* ↑ الوحيد اللي بيتغيّر مع كل نشرة، وبيتقارن بملف build.json على السيرفر */
 
 /* ---------- عدادات المسار (fire-and-forget: مش بتوقف الصفحة ومش بتكسر لو الخدمة وقعت) ---------- */
 var CNT_NS = "khammen-el-laeb-7k2";
@@ -719,6 +742,7 @@ function render(){
   practiceBtn.hidden = locked;
   practiceBtn.disabled = locked;
   renderInstall(over);
+  renderStrip();
 
   var s = getStats();
   dailyBtn.className = "modeBtn" + (state.mode === "daily" ? " on" : "");
@@ -812,6 +836,9 @@ var installCard = $("installCard"), installBtn = $("installBtn"),
     installSteps = $("installSteps"), installLink = $("installLink"),
     openBrowserBtn = $("openBrowserBtn"),
     installTitle = $("installTitle"), installWhy = $("installWhy");
+/* شريط التثبيت الصغير اللي بيبان وإنت بتلعب (تحت كارت اللعب) */
+var installStrip = $("installStrip"), stripBtn = $("stripBtn"),
+    stripNote = $("stripNote");
 
 function isStandalone(){
   try {
@@ -954,6 +981,39 @@ function renderInstall(over){
   installLink.hidden = false;
 }
 
+/* ---------- التثبيت بضغطة واحدة: نفس المسار للكارت وللشريط ---------- */
+function startInstallPrompt(ev){
+  if (!ev || typeof ev.prompt !== "function") { installEvent = null; renderInstall(); return; }
+  installEvent = null;                 /* الـprompt بيتفعّل مرة واحدة بس */
+  try { ev.prompt(); } catch(err){}
+  installBtn.hidden = true;            /* مفيش ضغطة تانية على نفس النافذة */
+  installCard.hidden = false;
+  var choice = ev.userChoice;
+  if (choice && typeof choice.then === "function") {
+    choice.then(function(c){
+      if (c && c.outcome === "accepted") {
+        cnt("accepted");               /* النافذة اتقبلت — ده مش دليل إن التثبيت خلص */
+        JUST_INSTALLED = true; markInstall("installed"); setGate(false);
+      } else { markInstall("dismissed"); }
+      render();                        /* التثبيت نجح؟ اللعب يرجع يفتح على طول من غير ريلود */
+    }, function(){ markInstall("dismissed"); render(); });
+  } else {
+    markInstall("dismissed");
+    render();
+  }
+}
+
+/* شريط التثبيت: بيبان بس وهو بيلعب، ومش بيغطي الأدلة ولا الخانة ولا زرار التخمين */
+var stripCounted = false;
+function renderStrip(){
+  if (!installStrip) return;
+  var show = (state.status === "playing") && !installedAlready() && !gateLocked()
+             && installPathKind() !== "none";
+  installStrip.hidden = !show;
+  if (!show) { if (stripNote) { stripNote.hidden = true; stripNote.textContent = ""; } return; }
+  if (!stripCounted) { stripCounted = true; cnt("strip"); }
+}
+
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault();
   installEvent = e;
@@ -977,23 +1037,23 @@ try{
 }catch(e){}
 installBtn.addEventListener("click", function(){
   cnt("btn");
-  var ev = installEvent;
-  if (!ev || typeof ev.prompt !== "function") { installEvent = null; renderInstall(); return; }
-  installEvent = null;                 /* الـprompt بيتفعّل مرة واحدة بس */
-  try { ev.prompt(); } catch(err){}
-  installBtn.hidden = true;            /* مفيش ضغطة تانية على نفس النافذة */
-  installCard.hidden = false;
-  var choice = ev.userChoice;
-  if (choice && typeof choice.then === "function") {
-    choice.then(function(c){
-      if (c && c.outcome === "accepted") { JUST_INSTALLED = true; markInstall("installed"); setGate(false); }
-      else { markInstall("dismissed"); }
-      render();                       /* التثبيت نجح؟ اللعب يرجع يفتح على طول من غير ريلود */
-    }, function(){ markInstall("dismissed"); render(); });
-  } else {
-    markInstall("dismissed");
-    render();
+  startInstallPrompt(installEvent);
+});
+
+/* زرار الشريط: نفس التثبيت الحقيقي، ولو النافذة مش جاهزة بيدل على الطريق الصح */
+stripBtn.addEventListener("click", function(){
+  cnt("stripbtn");
+  if (installEvent && typeof installEvent.prompt === "function") { startInstallPrompt(installEvent); return; }
+  var kind = installPathKind();
+  if (kind === "inapp" && /Android/.test(navigator.userAgent || "")) {
+    try{ location.href = "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end"; }catch(err){}
+    return;
   }
+  if (kind === "ios" && navigator.share) {
+    try{ navigator.share({title:"خمّن اللاعب", text:"لاعب جديد كل يوم", url:APP_URL}); return; }catch(err){}
+  }
+  stripNote.textContent = "من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+  stripNote.hidden = false;
 });
 /* زرار «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
 openBrowserBtn.addEventListener("click", function(e){
@@ -1026,6 +1086,13 @@ function runDemo(){
     submitGuess(PLAYERS[state.idx].a[0]);
     installEvent = {prompt:function(){}, userChoice:Promise.resolve({outcome:"dismissed"})};
     renderInstall(true);
+    return true;
+  }
+  if (mode === "strip") {
+    /* معاينة شريط التثبيت اللي بيبان وإنت بتلعب */
+    startPractice(true);
+    installEvent = {prompt:function(){}, userChoice:Promise.resolve({outcome:"dismissed"})};
+    render();
     return true;
   }
   if (mode === "daily") {
@@ -1084,12 +1151,15 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 <script>
 (function(){
   cnt("opens");
+  /* كل تثبيت حقيقي بيتعد. الفلاج المخزّن مكان بيوقف العدّ — كان بيمنع
+     أي إعادة تثبيت على جهاز اتثبتت عليه اللعبة قبل كده واتشالت. */
   try{
     window.addEventListener("appinstalled", function(){
       try{
-        if(localStorage.getItem("khammen_install_counted")==="1") return;
-        localStorage.setItem("khammen_install_counted","1");
-        fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store"});
+        if(window.__installCounted) return;        /* مرة واحدة لكل تحميل صفحة */
+        window.__installCounted = true;
+        try{ localStorage.setItem("khammen_install_counted","1"); }catch(e){}
+        fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store",keepalive:true});
       }catch(e){}
     });
   }catch(e){}
@@ -1103,9 +1173,10 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     if(isInstalled){
       try{ fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/appopens",{mode:"no-cors",cache:"no-store"}); }catch(e){}
       try{
-        if(localStorage.getItem("khammen_install_counted")!=="1"){
+        if(!window.__installCounted && localStorage.getItem("khammen_install_counted")!=="1"){
+          window.__installCounted = true;
           localStorage.setItem("khammen_install_counted","1");
-          fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store"});
+          fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store",keepalive:true});
         }
       }catch(e){}
     }
