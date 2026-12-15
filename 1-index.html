@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d18">
+<link rel="manifest" href="manifest.json" id="manifestLink">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guess the Footballer">
+<title>Guess the Footballer</title>
+<style>
+  :root{
+    --bg:#070d18; --card:#121c30; --card2:#17233a; --line:#243350;
+    --txt:#e9eff9; --dim:#93a6c2; --green:#22c55e; --green2:#16a34a;
+    --gold:#f5b942; --red:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,"Geeza Pro","Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(900px 420px at 50% -8%, #12351f 0%, rgba(18,53,31,0) 62%),
+               linear-gradient(180deg,#070d18 0%, #0a1220 55%, #070d18 100%);
+    color:var(--txt); min-height:100vh; -webkit-text-size-adjust:100%;
+  }
+  .app{max-width:520px;margin:0 auto;padding:16px 14px 26px;min-height:100vh;display:flex;flex-direction:column}
+  header.top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .ball{
+    width:38px;height:38px;flex:0 0 auto;border-radius:50%;
+    display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(180deg,#1b2b45,#101a2c);border:1px solid var(--line);
+  }
+  h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+  .sub{font-size:11.5px;color:var(--dim);margin:6px 0 0;line-height:1.5}
+  .badge{
+    margin-inline-start:auto;font-size:12px;font-weight:700;color:#052b13;
+    background:linear-gradient(180deg,#2ee06a,#17a34a);padding:6px 11px;border-radius:999px;
+    white-space:nowrap;
+  }
+  .badge.practice{background:linear-gradient(180deg,#ffd479,#e0a021);color:#3a2603}
+  .card{
+    background:linear-gradient(180deg,var(--card),#0f1829);
+    border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .clue{
+    display:grid;grid-template-columns:56px 1fr;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
+    background:var(--card2);border:1px solid var(--line);margin-bottom:8px;
+  }
+  .clue:last-child{margin-bottom:0}
+  .clue .k{font-size:11px;color:var(--dim);font-weight:600;text-align:start}
+  .clue .v{font-size:15.5px;font-weight:700;line-height:1.4;text-align:start}
+  .clue.locked{opacity:.55;background:#0e1727}
+  .clue.locked .v{color:#5f7391;font-weight:600;letter-spacing:1px}
+  .clue.new{animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.97)}to{transform:scale(1)}}
+  .attempts{display:flex;gap:6px;justify-content:center;margin:14px 0 12px;direction:rtl}
+  .dot{width:26px;height:6px;border-radius:99px;background:#243352;transition:background .25s}
+  .dot.wrong{background:var(--red)}
+  .dot.right{background:var(--green)}
+  .guessRow{display:flex;gap:8px}
+  input[type=text]{
+    flex:1;min-width:0;background:#0a1322;border:1px solid var(--line);color:var(--txt);
+    border-radius:14px;padding:14px 14px;font-size:16px;font-family:inherit;
+  }
+  input[type=text]::placeholder{color:#5c7091}
+  input[type=text]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+  button{font-family:inherit;font-size:15.5px;font-weight:800;border:0;border-radius:14px;padding:14px 16px;cursor:pointer}
+  .btn-primary{background:linear-gradient(180deg,#2ee06a,#17a34a);color:#04240f}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt);width:100%}
+  .feedback{min-height:19px;margin:10px 2px 0;font-size:13px;color:var(--dim);line-height:1.5}
+  .feedback.bad{color:#fca5a5}
+  .feedback.good{color:#86efac}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .hintRow{margin-top:12px}
+  .btn-hint{
+    width:100%;background:transparent;border:1px dashed #33445f;color:#a9bbd6;
+    font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:12px;
+  }
+  .btn-hint:active{transform:translateY(1px)}
+  .hintText{
+    margin:0;text-align:center;font-size:12.5px;color:var(--gold);line-height:1.7;
+  }
+  .result .score{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:2px 0 6px}
+  .result .score b{font-size:40px;line-height:1;color:var(--gold)}
+  .result .score span{font-size:13px;color:var(--dim)}
+  .answer{text-align:center;font-size:17px;font-weight:800;margin:6px 0 2px}
+  .answer small{display:block;font-size:11.5px;color:var(--dim);font-weight:600;margin-bottom:3px}
+  .squares{display:flex;gap:7px;justify-content:center;margin:12px 0 14px;direction:ltr}
+  .sq{width:22px;height:22px;border-radius:7px;display:block}
+  .sq.miss{background:#22304a;border:1px solid #2f4262}
+  .sq.hit{background:linear-gradient(180deg,#2ee06a,#17a34a);border:1px solid #35e071}
+  .sq.unused{background:transparent;border:1px dashed #33445f}
+  pre.share{
+    margin:0 0 12px;padding:11px 12px;border-radius:12px;background:#0a1322;border:1px dashed var(--line);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#cfe0f7;
+    white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;
+  }
+  .note{font-size:12px;color:var(--dim);margin:8px 2px 0;line-height:1.6;text-align:center}
+  footer{margin-top:16px;text-align:center}
+  .stats{font-size:12px;color:var(--dim);margin:0 0 10px}
+  .foot-note{font-size:11px;color:#5d7192;margin:12px 0 0;line-height:1.6}
+  .build-line{font-size:10.5px;color:#4d5f7c;margin:10px 0 0;line-height:1.6}
+  .build-line a{color:#7fb0f0;text-decoration:none;border-bottom:1px dotted rgba(127,176,240,.5);cursor:pointer}
+  .install{
+    margin-top:14px;text-align:center;
+    border-color:#2c6b47;
+    background:linear-gradient(180deg,#0f2519,#0f1a2b);
+  }
+  .install-title{font-size:15.5px;font-weight:800;margin:0 0 5px}
+  .install p{font-size:12px;color:var(--dim);margin:0 0 12px;line-height:1.6}
+  .install button{width:100%}
+  .install-open{
+    display:block;width:100%;margin-top:6px;padding:14px 16px;border-radius:14px;
+    font-family:inherit;font-size:15.5px;font-weight:800;text-align:center;text-decoration:none;
+    background:linear-gradient(180deg,#2ee06a,#17a34a);color:#04240f;
+  }
+  .install-open:active{transform:translateY(1px)}
+  .install-why{font-size:12.5px;color:#cfe0f7;margin:0 0 12px;line-height:1.75}
+  .install-steps{
+    font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.85;text-align:start;
+    background:#0a1322;border:1px dashed var(--line);border-radius:12px;padding:9px 11px;
+  }
+  .install-link{
+    display:inline-block;margin-top:10px;font-size:11.5px;color:var(--green);
+    text-decoration:none;border-bottom:1px dotted rgba(34,197,94,.55);cursor:pointer;
+  }
+  /* شريط تثبيت صغير تحت كارت اللعب، ظاهر وإنت بتلعب */
+  .installStrip{
+    display:flex;align-items:center;gap:8px;
+    margin:10px 0 0;padding:7px 10px;border-radius:13px;
+    background:linear-gradient(180deg,#101d31,#0c1524);
+    border:1px solid #26394f;
+  }
+  .installStrip p{
+    flex:1;min-width:0;margin:0;font-size:11.5px;line-height:1.45;color:#9db2ce;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .installStrip button{
+    flex:0 0 auto;padding:7px 14px;font-size:12px;font-weight:800;border-radius:10px;
+    background:linear-gradient(180deg,#2ee06a,#17a34a);color:#04240f;
+  }
+  .installStrip button:active{transform:translateY(1px)}
+  .stripNote{font-size:11px;color:#8fa3bf;margin:7px 2px 0;line-height:1.65}
+  .modeBtn[disabled]{opacity:.45}
+  /* شريط الراعي: مش بيظهر خالص لو مفيش راعي */
+  .sponsor{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin:10px 0 0;padding:8px 12px;border-radius:13px;
+    background:linear-gradient(180deg,#141f33,#0d1626);
+    border:1px solid #2b3d5c;
+    font-size:12.5px;line-height:1.35;
+  }
+  .sponsor-k{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8fa3bf;letter-spacing:.2px}
+  .sponsor-n{
+    font-size:13.5px;font-weight:800;color:#f6d79a;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sponsor-line{font-size:11.5px;color:#8fa3bf;text-align:center;margin:10px 0 0;line-height:1.5}
+  .sponsor-line b{font-weight:800;color:#f6d79a}
+  /* اختيار الطريقة: لاعب اليوم / لعب حر */
+  .modeRow{display:flex;gap:8px;margin-top:12px}
+  .modeBtn{
+    flex:1;background:#0d1727;border:1px solid var(--line);color:#a9bbd6;
+    font-size:13.5px;font-weight:800;padding:11px 10px;border-radius:14px;
+  }
+  .modeBtn.on{background:linear-gradient(180deg,#1d3b28,#12281c);border-color:#2c6b47;color:#9ff0b8}
+  .shareRow{display:flex;gap:8px}
+  .shareRow button{flex:1;min-width:0;font-size:14.5px;padding:13px 10px}
+  .btn-wa{background:linear-gradient(180deg,#25d366,#128c7e);color:#04240f}
+  .streak-line{font-size:12.5px;color:var(--gold);text-align:center;margin:8px 0 10px;line-height:1.6}
+  /* ---- English: same layout, Latin font; Arabic keeps its own ---- */
+  html[lang="en"] body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  html[lang="en"] .clue{grid-template-columns:96px 1fr}   /* "Another club" on one line */
+  html[lang="en"] .clue .k{letter-spacing:.2px}
+  html[lang="en"] .attempts{direction:ltr}
+  [hidden]{display:none!important}
+</style>
+<script>
+/* ---------- اللغة: عربي لو لغة المتصفح عربي، وإنجليزي في كل الحالات التانية ----------
+   القواعد: لعبة GamePix بتعرض لغة الـPlayer لو موجودة، وبعدها ?lang= للتجربة،
+   وبعدها لغة المتصفح الأساسية. أي لغة غير عربي (أو لغة غير مدعومة) = إنجليزي. */
+var LANG = "en";
+(function(){
+  var pick = "";
+  /* 1) ?lang= للتجربة والنسخ المخصوصة  2) لغة المتصفح (لغة النظام)  3) لغة GamePix لو المتصفح مالوش لغة */
+  try{ var q = new URLSearchParams(location.search).get("lang"); if (q) pick = q; }catch(e){}
+  if (!pick) {
+    var primary = "";
+    try{ if (navigator.languages && navigator.languages.length) primary = String(navigator.languages[0] || ""); }catch(e){}
+    if (!primary) { try{ primary = String(navigator.language || ""); }catch(e){} }
+    if (!primary) { try{ primary = String(navigator.userLanguage || ""); }catch(e){} }
+    if (!primary) { try{ if (window.GamePix && typeof GamePix.lang === "function") primary = String(GamePix.lang() || ""); }catch(e){} }
+    pick = primary;
+  }
+  LANG = (String(pick).toLowerCase().indexOf("ar") === 0) ? "ar" : "en";
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG === "ar") ? "rtl" : "ltr";
+  /* اسم اللعبة على الشاشة الرئيسية بييجي من المانيفست، فالإنجليزي له مانيفست إنجليزي */
+  try{
+    var ml = document.getElementById("manifestLink");
+    if (ml && LANG !== "ar") ml.href = "manifest-en.json";
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="ball" aria-hidden="true">⚽</div>
+    <h1 data-i18n>خمّن اللاعب</h1>
+    <span class="badge" id="modeBadge">اليوم</span>
+  </header>
+  <p class="sub" data-i18n>ست محاولات وخمسة أدلة</p>
+
+  <div class="modeRow" id="modeRow" role="group" aria-label="اختيار الطريقة" data-i18n-aria="اختيار الطريقة">
+    <button class="modeBtn on" id="dailyBtn" type="button" data-i18n>لاعب اليوم</button>
+    <button class="modeBtn" id="freeBtn" type="button" data-i18n>لعب حر</button>
+  </div>
+
+  <div class="sponsor" id="sponsorBar" hidden>
+    <span class="sponsor-k" data-i18n>برعاية</span>
+    <span class="sponsor-n" id="sponsorName"></span>
+  </div>
+
+  <section class="card" id="gameCard">
+    <div id="clues"></div>
+    <div class="attempts" id="attempts" aria-hidden="true"></div>
+    <form class="guessRow" id="guessForm" autocomplete="off">
+      <input id="guessInput" type="text" placeholder="اكتب اسم اللاعب" aria-label="اكتب اسم اللاعب" data-i18n-placeholder="اكتب اسم اللاعب" data-i18n-aria="اكتب اسم اللاعب"
+             maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <button class="btn-primary" type="submit" id="guessBtn" data-i18n>تخمين</button>
+    </form>
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    <div class="hintRow" id="hintRow">
+      <button class="btn-hint" id="hintBtn" type="button" data-i18n>تلميح: أول حرف من الاسم الأول (خصم نقطة)</button>
+      <p class="hintText" id="hintText" hidden></p>
+    </div>
+  </section>
+
+  <div class="installStrip" id="installStrip" hidden>
+    <p id="stripText" data-i18n>ثبّت اللعبة تفضل على شاشتك</p>
+    <button id="stripBtn" type="button" data-i18n>تثبيت</button>
+  </div>
+  <p class="stripNote" id="stripNote" hidden></p>
+
+  <section class="card result" id="resultCard" hidden>
+    <div class="score"><b id="scoreNum">0</b><span data-i18n>من 6 نقاط</span></div>
+    <div class="answer"><small id="answerLabel" data-i18n>اللاعب</small><span id="answerName"></span></div>
+    <div class="squares" id="squares"></div>
+    <p class="streak-line" id="streakLine" hidden></p>
+    <pre class="share" id="shareOut"></pre>
+    <div class="shareRow">
+      <button class="btn-primary" id="shareBtn" type="button" data-i18n>انسخ النتيجة</button>
+      <button class="btn-wa" id="waBtn" type="button" data-i18n>شارك على واتساب</button>
+    </div>
+    <p class="note" id="shareNote"></p>
+    <p class="sponsor-line" id="resultSponsor" hidden><span data-i18n>برعاية</span> <b id="resultSponsorName"></b></p>
+  </section>
+
+  <section class="card install" id="installCard" hidden>
+    <p class="install-title" id="installTitle" data-i18n>متضيّعش متتاليتك</p>
+    <p class="install-why" id="installWhy" data-i18n>لاعب جديد كل يوم. ثبّت اللعبة تبقى على شاشتك وتفتحها بضغطة، ومتتاليتك محفوظة.</p>
+    <button class="btn-primary" id="installBtn" type="button" hidden data-i18n>ثبّتها بضغطة واحدة</button>
+    <p class="install-steps" id="installSteps" hidden></p>
+    <a class="install-link" id="installLink" href="#" hidden data-i18n>جرّب زرار التثبيت تاني</a>
+    <a class="install-open" id="openBrowserBtn" href="#" hidden data-i18n>افتحها في كروم</a>
+  </section>
+
+
+  <footer>
+    <p class="stats" id="stats"></p>
+    <button class="btn-ghost" id="practiceBtn" data-i18n>لاعب عشوائي (تدريب)</button>
+    <p class="foot-note" data-i18n>لعبة يومية بلا خادم ولا تسجيل دخول. نتيجتك محفوظة في متصفحك فقط، واللاعب نفسه لكل الناس في نفس اليوم.</p>
+    <p class="build-line"><span id="buildStamp"></span><a id="buildUpdate" href="#" hidden data-i18n>فيه نسخة أحدث — حدّث</a></p>
+  </footer>
+</main>
+
+<noscript><p style="text-align:center;color:#fca5a5">This game needs JavaScript enabled in your browser.<br><span style="font-size:12px;color:#8fa3bf">اللعبة تحتاج تشغيل JavaScript في المتصفح.</span></p></noscript>
+
+<script>
+/* ---------- رقم النسخة الظاهرة على الشاشة ---------- */
+var BUILD = "14";   /* ↑ الوحيد اللي بيتغيّر مع كل نشرة، وبيتقارن بملف build.json على السيرفر */
+
+/* ================= الترجمة / translations =================
+   المفتاح هو النص العربي زي ما هو، والقيمة هي الإنجليزي.
+   اللغة اتحددت فوق في الهيد: عربي لو المتصفح عربي، وإنجليزي في كل الحالات التانية.
+   أي نص عربي مش موجود هنا بيظهر زي ما هو، فلو ضفت نص جديد ضيف ترجمته هنا. */
+var EN = {
+  "خمّن اللاعب": "Guess the Footballer",
+  "ست محاولات وخمسة أدلة": "6 tries, 5 clues",
+  "اختيار الطريقة": "Choose the mode",
+  "لاعب اليوم": "Player of the day",
+  "لعب حر": "Free play",
+  "برعاية": "Sponsored by",
+  "اكتب اسم اللاعب": "Type the player's name",
+  "تخمين": "Guess",
+  "تلميح: أول حرف من الاسم الأول (خصم نقطة)": "Hint: first letter of the first name (costs a point)",
+  "ثبّت اللعبة تفضل على شاشتك": "Install the game to keep it on your screen",
+  "تثبيت": "Install",
+  "من 6 نقاط": "out of 6",
+  "اللاعب": "The player",
+  "انسخ النتيجة": "Copy result",
+  "شارك على واتساب": "Share on WhatsApp",
+  "متضيّعش متتاليتك": "Don't lose your streak",
+  "لاعب جديد كل يوم. ثبّت اللعبة تبقى على شاشتك وتفتحها بضغطة، ومتتاليتك محفوظة.": "A new player every day. Install the game to keep it on your screen, open it with one tap, and keep your streak saved.",
+  "ثبّتها بضغطة واحدة": "Install it in one tap",
+  "جرّب زرار التثبيت تاني": "Try the install button again",
+  "افتحها في كروم": "Open it in Chrome",
+  "لاعب عشوائي (تدريب)": "Random player (practice)",
+  "لاعب عشوائي آخر (تدريب)": "Another random player (practice)",
+  "لعبة يومية بلا خادم ولا تسجيل دخول. نتيجتك محفوظة في متصفحك فقط، واللاعب نفسه لكل الناس في نفس اليوم.": "A daily game with no server and no sign-in. Your result is saved in your browser only, and everyone gets the same player on the same day.",
+  "فيه نسخة أحدث — حدّث": "A newer version is out. Update",
+  "اللعبة تحتاج تشغيل JavaScript في المتصفح.": "This game needs JavaScript enabled in your browser.",
+  "جاري التحميل…": "Loading…",
+  "مخفي": "Hidden",
+  "تدريب": "Practice",
+  "إجابة صحيحة. برافو!": "Correct. Well done!",
+  "أحرزته من أول محاولة": "Guessed on the first try",
+  "انتهت المحاولات، واللاعب هو": "Out of tries. The player was",
+  "لم تُكمل جولة يومية بعد": "No daily round finished yet",
+  "تم نسخ النتيجة إلى الحافظة": "Result copied to the clipboard",
+  "النسخ التلقائي غير متاح هنا، انسخ النص من الصندوق أعلاه": "Automatic copy is not available here. Copy the text from the box above.",
+  "لاعب جديد كل يوم": "A new player every day",
+  "ثبّت اللعبة تكمل اللعب": "Install the game to keep playing",
+  "دورك النهاردة خلص. لاعب جديد كل يوم، والتثبيت هو اللي يفتح لك دور بكرة ويحفظ متتاليتك.": "Your round today is over. There is a new player every day, and installing is what unlocks tomorrow's round and keeps your streak.",
+  "إنت جوّه متصفح جوه تطبيق، والتثبيت مش شغال من هنا. انسخ اللينك والصقه في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية». اللعب مش هيكمل غير بعد التثبيت.": "You are in a browser inside another app, and installing does not work from here. Copy the link and paste it in Safari, then tap Share and choose Add to Home Screen. Play continues only after you install.",
+  "افتحها في كروم. ولو اللعبة لسه متثبتة عندك، افتحها من الأيقونة اللي على شاشتك واللعب هيفتح على طول.": "Open it in Chrome. If the game is still installed, open it from the icon on your home screen and play starts right away.",
+  "التثبيت مش شغال من المتصفح اللي إنت فيه. افتحها في كروم وثبّتها من هناك — اللعب مش هيكمل غير بعد التثبيت.": "Installing does not work in this browser. Open it in Chrome and install it there. Play continues only after you install.",
+  "المتصفح ده مش بيثبّت تطبيقات. افتح اللعبة في كروم أو سفاري وثبّتها عشان تكمل لعب.": "This browser cannot install apps. Open the game in Chrome or Safari and install it to keep playing.",
+  "على الآيفون: اضغط «زر المشاركة» تحت ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح اللعبة من الأيقونة. اللعب مش هيكمل غير بعد التثبيت.": "On iPhone: tap the Share button below, choose Add to Home Screen, then open the game from the icon. Play continues only after you install.",
+  "لو اللعبة لسه متثبتة عندك، افتحها من الأيقونة اللي على شاشتك واللعب هيفتح على طول. لو مسحتها، ثبّتها تاني من قائمة المتصفح (⋮) ← «تثبيت التطبيق».": "If the game is still installed, open it from the icon on your home screen and play starts right away. If you deleted it, install it again from the browser menu and choose Install app.",
+  "النافذة اتقفلت من غير تثبيت. اضغط «جرّب زرار التثبيت تاني» تحت، أو من قائمة المتصفح (⋮) اختار «تثبيت التطبيق».": "The window closed without installing. Tap Try the install button again below, or choose Install app from the browser menu.",
+  "من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».": "From the browser menu choose Install app or Add to Home Screen.",
+  "انسخ اللينك": "Copy the link",
+  "زر المشاركة": "Share button",
+  "لاعب غير معروف": "Unknown player",
+  "محمد ص": "Mo S",
+};
+function t(s){ if (LANG === "ar") return s; var v = EN[s]; return (v === undefined ? s : v); }
+function tx(ar, en){ return LANG === "ar" ? ar : en; }
+/* كل النصوص الثابتة في الصفحة: العنصر بياخد نصه الإنجليزي من القاموس */
+function applyStatic(){
+  var i, els;
+  els = document.querySelectorAll("[data-i18n]");
+  for (i = 0; i < els.length; i++) els[i].textContent = t(els[i].textContent.trim());
+  els = document.querySelectorAll("[data-i18n-placeholder]");
+  for (i = 0; i < els.length; i++) els[i].setAttribute("placeholder", t(els[i].getAttribute("data-i18n-placeholder")));
+  els = document.querySelectorAll("[data-i18n-aria]");
+  for (i = 0; i < els.length; i++) els[i].setAttribute("aria-label", t(els[i].getAttribute("data-i18n-aria")));
+  document.title = t("خمّن اللاعب");
+}
+
+/* ---------- عدادات المسار (fire-and-forget: مش بتوقف الصفحة ومش بتكسر لو الخدمة وقعت) ---------- */
+var CNT_NS = "khammen-el-laeb-7k2";
+try{
+  var _ns = new URLSearchParams(location.search).get("ns");
+  if (_ns && /^[a-z0-9-]{4,40}$/.test(_ns)) CNT_NS = _ns;
+}catch(e){}
+function cnt(name){
+  try{ fetch("https://abacus.jasoncameron.dev/hit/" + CNT_NS + "/" + name, {mode:"no-cors", cache:"no-store", keepalive:true}); }catch(e){}
+}
+
+/* ================= الراعي =================
+   اسم المحل الراعي اللي يظهر جوه اللعبة (شريط تحت العنوان + سطر في شاشة النتيجة).
+   سيبه فاضي "" ومش هيظهر أي حاجة خالص، واللعبة تفضل زي ما هي.
+   لما محل يوافق: حط اسمه هنا بالظبط زي ما عايز يظهر، وارفع الملف.            */
+var SPONSOR = "";
+/* اسم الراعي الحالي (بيتحدد من SPONSOR أو من لينك ?sponsor=...) */
+var SPONSOR_NAME = "";
+
+var PLAYERS = /*PLAYERS_START*/ [
+{"id":"messi","name":"ليونيل ميسي","pos":"مهاجم","country":"الأرجنتين","born":1987,"c1":"برشلونة","c2":"باريس سان جيرمان","a":["ميسي","ليونيل ميسي","messi","lionel messi"],"src":"Lionel_Messi","en":{"name":"Lionel Messi","pos":"Forward","country":"Argentina","c1":"Barcelona","c2":"Paris Saint-Germain"}},
+{"id":"cristiano","name":"كريستيانو رونالدو","pos":"مهاجم","country":"البرتغال","born":1985,"c1":"مانشستر يونايتد","c2":"ريال مدريد","a":["كريستيانو","كريستيانو رونالدو","cr7","cristiano","cristiano ronaldo","Ronaldo"],"src":"Cristiano_Ronaldo","en":{"name":"Cristiano Ronaldo","pos":"Forward","country":"Portugal","c1":"Manchester United","c2":"Real Madrid"}},
+{"id":"neymar","name":"نيمار","pos":"مهاجم","country":"البرازيل","born":1992,"c1":"برشلونة","c2":"باريس سان جيرمان","a":["نيمار","نيمار جونيور","neymar"],"src":"Neymar","en":{"name":"Neymar","pos":"Forward","country":"Brazil","c1":"Barcelona","c2":"Paris Saint-Germain"}},
+{"id":"mbappe","name":"كيليان مبابي","pos":"مهاجم","country":"فرنسا","born":1998,"c1":"موناكو","c2":"باريس سان جيرمان","a":["مبابي","كيليان مبابي","mbappe","mbappé","kylian mbappe"],"src":"Kylian_Mbappé","en":{"name":"Kylian Mbappé","pos":"Forward","country":"France","c1":"Monaco","c2":"Paris Saint-Germain"}},
+{"id":"haaland","name":"إيرلينغ هالاند","pos":"مهاجم","country":"النرويج","born":2000,"c1":"بوروسيا دورتموند","c2":"مانشستر سيتي","a":["هالاند","هالند","إيرلينغ هالاند","haaland","erling haaland"],"src":"Erling_Haaland","en":{"name":"Erling Haaland","pos":"Forward","country":"Norway","c1":"Borussia Dortmund","c2":"Manchester City"}},
+{"id":"ronaldinho","name":"رونالدينيو","pos":"صانع ألعاب","country":"البرازيل","born":1980,"c1":"برشلونة","c2":"ميلان","a":["رونالدينيو","رونالدينهو","ronaldinho"],"src":"Ronaldinho","en":{"name":"Ronaldinho","pos":"Attacking midfielder","country":"Brazil","c1":"Barcelona","c2":"AC Milan"}},
+{"id":"zidane","name":"زين الدين زيدان","pos":"صانع ألعاب","country":"فرنسا","born":1972,"c1":"يوفنتوس","c2":"ريال مدريد","a":["زيدان","زين الدين زيدان","زيزو","zidane","zinedine zidane"],"src":"Zinedine_Zidane","en":{"name":"Zinedine Zidane","pos":"Attacking midfielder","country":"France","c1":"Juventus","c2":"Real Madrid"}},
+{"id":"ronaldo9","name":"رونالدو نازاريو (الظاهرة)","pos":"مهاجم","country":"البرازيل","born":1976,"c1":"إنتر ميلان","c2":"ريال مدريد","a":["رونالدو","رونالدو نازاريو","الظاهرة","رونالدو البرازيلي","ronaldo","ronaldo nazario","Nazario"],"src":"Ronaldo_(Brazilian_footballer)","en":{"name":"Ronaldo Nazario","pos":"Forward","country":"Brazil","c1":"Inter Milan","c2":"Real Madrid"}},
+{"id":"pele","name":"بيليه","pos":"مهاجم","country":"البرازيل","born":1940,"c1":"سانتوس","c2":"نيويورك كوزموس","a":["بيليه","بيلي","pele","pelé"],"src":"Pelé","en":{"name":"Pelé","pos":"Forward","country":"Brazil","c1":"Santos","c2":"New York Cosmos"}},
+{"id":"maradona","name":"دييغو مارادونا","pos":"صانع ألعاب","country":"الأرجنتين","born":1960,"c1":"بوكا جونيورز","c2":"نابولي","a":["مارادونا","دييغو مارادونا","maradona","diego maradona"],"src":"Diego_Maradona","en":{"name":"Diego Maradona","pos":"Attacking midfielder","country":"Argentina","c1":"Boca Juniors","c2":"Napoli"}},
+{"id":"cruyff","name":"يوهان كرويف","pos":"مهاجم","country":"هولندا","born":1947,"c1":"أياكس","c2":"برشلونة","a":["كرويف","يوهان كرويف","cruyff","johan cruyff"],"src":"Johan_Cruyff","en":{"name":"Johan Cruyff","pos":"Forward","country":"Netherlands","c1":"Ajax","c2":"Barcelona"}},
+{"id":"beckenbauer","name":"فرانز بيكنباور","pos":"مدافع","country":"ألمانيا","born":1945,"c1":"بايرن ميونخ","c2":"نيويورك كوزموس","a":["بيكنباور","بكنباور","القيصر","beckenbauer","franz beckenbauer"],"src":"Franz_Beckenbauer","en":{"name":"Franz Beckenbauer","pos":"Defender","country":"Germany","c1":"Bayern Munich","c2":"New York Cosmos"}},
+{"id":"platini","name":"ميشيل بلاتيني","pos":"صانع ألعاب","country":"فرنسا","born":1955,"c1":"نانسي","c2":"يوفنتوس","a":["بلاتيني","ميشيل بلاتيني","platini","michel platini"],"src":"Michel_Platini","en":{"name":"Michel Platini","pos":"Attacking midfielder","country":"France","c1":"Nancy","c2":"Juventus"}},
+{"id":"vanbasten","name":"ماركو فان باستن","pos":"مهاجم","country":"هولندا","born":1964,"c1":"أياكس","c2":"ميلان","a":["فان باستن","ماركو فان باستن","van basten","marco van basten","Basten"],"src":"Marco_van_Basten","en":{"name":"Marco van Basten","pos":"Forward","country":"Netherlands","c1":"Ajax","c2":"AC Milan"}},
+{"id":"baggio","name":"روبرتو باجيو","pos":"مهاجم","country":"إيطاليا","born":1967,"c1":"فيورنتينا","c2":"يوفنتوس","a":["باجيو","روبرتو باجيو","baggio","roberto baggio"],"src":"Roberto_Baggio","en":{"name":"Roberto Baggio","pos":"Forward","country":"Italy","c1":"Fiorentina","c2":"Juventus"}},
+{"id":"maldini","name":"باولو مالديني","pos":"مدافع","country":"إيطاليا","born":1968,"c1":"ميلان","c2":"والده تشيزاري مالديني درّب منتخب إيطاليا","c2k":"fact","a":["مالديني","باولو مالديني","maldini","paolo maldini"],"src":"Paolo_Maldini","en":{"name":"Paolo Maldini","pos":"Defender","country":"Italy","c1":"AC Milan","c2":"His father Cesare Maldini managed Italy"}},
+{"id":"buffon","name":"جيانلويجي بوفون","pos":"حارس مرمى","country":"إيطاليا","born":1978,"c1":"بارما","c2":"يوفنتوس","a":["بوفون","جيانلويجي بوفون","جيجي بوفون","buffon","gigi buffon","Gianluigi Buffon"],"src":"Gianluigi_Buffon","en":{"name":"Gianluigi Buffon","pos":"Goalkeeper","country":"Italy","c1":"Parma","c2":"Juventus"}},
+{"id":"casillas","name":"إيكر كاسياس","pos":"حارس مرمى","country":"إسبانيا","born":1981,"c1":"ريال مدريد","c2":"بورتو","a":["كاسياس","إيكر كاسياس","casillas","iker casillas"],"src":"Iker_Casillas","en":{"name":"Iker Casillas","pos":"Goalkeeper","country":"Spain","c1":"Real Madrid","c2":"Porto"}},
+{"id":"xavi","name":"تشافي هيرنانديز","pos":"وسط ملعب","country":"إسبانيا","born":1980,"c1":"برشلونة","c2":"بطل العالم 2010 مع إسبانيا","c2k":"fact","a":["تشافي","تشافي هيرنانديز","xavi","xavi hernandez"],"src":"Xavi","en":{"name":"Xavi","pos":"Midfielder","country":"Spain","c1":"Barcelona","c2":"World champion in 2010 with Spain"}},
+{"id":"iniesta","name":"أندريس إنييستا","pos":"وسط ملعب","country":"إسبانيا","born":1984,"c1":"برشلونة","c2":"فيسيل كوبي","a":["إنييستا","انييستا","أندريس إنييستا","iniesta","andres iniesta"],"src":"Andrés_Iniesta","en":{"name":"Andrés Iniesta","pos":"Midfielder","country":"Spain","c1":"Barcelona","c2":"Vissel Kobe"}},
+{"id":"ramos","name":"سيرجيو راموس","pos":"مدافع","country":"إسبانيا","born":1986,"c1":"إشبيلية","c2":"ريال مدريد","a":["راموس","سيرجيو راموس","ramos","sergio ramos"],"src":"Sergio_Ramos","en":{"name":"Sergio Ramos","pos":"Defender","country":"Spain","c1":"Sevilla","c2":"Real Madrid"}},
+{"id":"modric","name":"لوكا مودريتش","pos":"وسط ملعب","country":"كرواتيا","born":1985,"c1":"توتنهام","c2":"ريال مدريد","a":["مودريتش","لوكا مودريتش","modric","modrić","Luka Modrić"],"src":"Luka_Modrić","en":{"name":"Luka Modrić","pos":"Midfielder","country":"Croatia","c1":"Tottenham Hotspur","c2":"Real Madrid"}},
+{"id":"benzema","name":"كريم بنزيمة","pos":"مهاجم","country":"فرنسا","born":1987,"c1":"ليون","c2":"ريال مدريد","a":["بنزيمة","كريم بنزيمة","benzema","karim benzema"],"src":"Karim_Benzema","en":{"name":"Karim Benzema","pos":"Forward","country":"France","c1":"Lyon","c2":"Real Madrid"}},
+{"id":"lewandowski","name":"روبرت ليفاندوفسكي","pos":"مهاجم","country":"بولندا","born":1988,"c1":"بوروسيا دورتموند","c2":"بايرن ميونخ","a":["ليفاندوفسكي","ليفا","روبرت ليفاندوفسكي","lewandowski","robert lewandowski"],"src":"Robert_Lewandowski","en":{"name":"Robert Lewandowski","pos":"Forward","country":"Poland","c1":"Borussia Dortmund","c2":"Bayern Munich"}},
+{"id":"suarez","name":"لويس سواريز","pos":"مهاجم","country":"أوروغواي","born":1987,"c1":"ليفربول","c2":"برشلونة","a":["سواريز","لويس سواريز","suarez","suárez","luis suarez"],"src":"Luis_Suárez_(Uruguayan_footballer)","en":{"name":"Luis Suarez","pos":"Forward","country":"Uruguay","c1":"Liverpool","c2":"Barcelona"}},
+{"id":"aguero","name":"سيرجيو أغويرو","pos":"مهاجم","country":"الأرجنتين","born":1988,"c1":"أتلتيكو مدريد","c2":"مانشستر سيتي","a":["أغويرو","اجويرو","سيرجيو أغويرو","كون أغويرو","aguero","agüero","kun aguero","Sergio Agüero"],"src":"Sergio_Agüero","en":{"name":"Sergio Agüero","pos":"Forward","country":"Argentina","c1":"Atletico Madrid","c2":"Manchester City"}},
+{"id":"ibrahimovic","name":"زلاتان إبراهيموفيتش","pos":"مهاجم","country":"السويد","born":1981,"c1":"أياكس","c2":"ميلان","a":["زلاتان","إبراهيموفيتش","ابراهيموفيتش","زلاتان إبراهيموفيتش","ibrahimovic","zlatan","Zlatan Ibrahimović"],"src":"Zlatan_Ibrahimović","en":{"name":"Zlatan Ibrahimović","pos":"Forward","country":"Sweden","c1":"Ajax","c2":"AC Milan"}},
+{"id":"drogba","name":"ديدييه دروغبا","pos":"مهاجم","country":"ساحل العاج","born":1978,"c1":"مارسيليا","c2":"تشيلسي","a":["دروغبا","ديدييه دروغبا","drogba","didier drogba"],"src":"Didier_Drogba","en":{"name":"Didier Drogba","pos":"Forward","country":"Ivory Coast","c1":"Marseille","c2":"Chelsea"}},
+{"id":"etoo","name":"صامويل إيتو","pos":"مهاجم","country":"الكاميرون","born":1981,"c1":"برشلونة","c2":"إنتر ميلان","a":["إيتو","ايتو","صامويل إيتو","eto'o","etoo","samuel eto'o"],"src":"Samuel_Eto'o","en":{"name":"Samuel Eto'o","pos":"Forward","country":"Cameroon","c1":"Barcelona","c2":"Inter Milan"}},
+{"id":"yaya","name":"يايا توريه","pos":"وسط ملعب","country":"ساحل العاج","born":1983,"c1":"برشلونة","c2":"مانشستر سيتي","a":["يايا توريه","توريه","يايا","yaya toure","Touré"],"src":"Yaya_Touré","en":{"name":"Yaya Touré","pos":"Midfielder","country":"Ivory Coast","c1":"Barcelona","c2":"Manchester City"}},
+{"id":"salah","name":"محمد صلاح","pos":"جناح","country":"مصر","born":1992,"c1":"روما","c2":"ليفربول","a":["صلاح","محمد صلاح","مومو صلاح","salah","mohamed salah","mo salah"],"src":"Mohamed_Salah","en":{"name":"Mohamed Salah","pos":"Winger","country":"Egypt","c1":"Roma","c2":"Liverpool"}},
+{"id":"mane","name":"ساديو ماني","pos":"جناح","country":"السنغال","born":1992,"c1":"ساوثهامبتون","c2":"ليفربول","a":["ماني","ساديو ماني","mane","mané","sadio mane"],"src":"Sadio_Mané","en":{"name":"Sadio Mané","pos":"Winger","country":"Senegal","c1":"Southampton","c2":"Liverpool"}},
+{"id":"mahrez","name":"رياض محرز","pos":"جناح","country":"الجزائر","born":1991,"c1":"ليستر سيتي","c2":"مانشستر سيتي","a":["محرز","رياض محرز","mahrez","riyad mahrez"],"src":"Riyad_Mahrez","en":{"name":"Riyad Mahrez","pos":"Winger","country":"Algeria","c1":"Leicester City","c2":"Manchester City"}},
+{"id":"hakimi","name":"أشرف حكيمي","pos":"مدافع","country":"المغرب","born":1998,"c1":"ريال مدريد","c2":"باريس سان جيرمان","a":["حكيمي","أشرف حكيمي","hakimi","achraf hakimi"],"src":"Achraf_Hakimi","en":{"name":"Achraf Hakimi","pos":"Defender","country":"Morocco","c1":"Real Madrid","c2":"Paris Saint-Germain"}},
+{"id":"kaka","name":"كاكا","pos":"صانع ألعاب","country":"البرازيل","born":1982,"c1":"ميلان","c2":"ريال مدريد","a":["كاكا","ريكاردو كاكا","kaka","kaká"],"src":"Kaká","en":{"name":"Kaka","pos":"Attacking midfielder","country":"Brazil","c1":"AC Milan","c2":"Real Madrid"}},
+{"id":"figo","name":"لويس فيغو","pos":"جناح","country":"البرتغال","born":1972,"c1":"برشلونة","c2":"ريال مدريد","a":["فيغو","لويس فيغو","figo","luis figo"],"src":"Luís_Figo","en":{"name":"Luís Figo","pos":"Winger","country":"Portugal","c1":"Barcelona","c2":"Real Madrid"}},
+{"id":"raul","name":"راؤول غونزاليس","pos":"مهاجم","country":"إسبانيا","born":1977,"c1":"شالكه","c2":"ريال مدريد","a":["راؤول","راؤول غونزاليس","raul","raúl","Raul Gonzalez","Gonzalez"],"src":"Raúl_González","en":{"name":"Raul Gonzalez","pos":"Forward","country":"Spain","c1":"Schalke 04","c2":"Real Madrid"}},
+{"id":"totti","name":"فرانشيسكو توتي","pos":"صانع ألعاب","country":"إيطاليا","born":1976,"c1":"روما","c2":"بطل العالم 2006 مع إيطاليا","c2k":"fact","a":["توتي","فرانشيسكو توتي","totti","francesco totti"],"src":"Francesco_Totti","en":{"name":"Francesco Totti","pos":"Attacking midfielder","country":"Italy","c1":"Roma","c2":"World champion in 2006 with Italy"}},
+{"id":"delpiero","name":"أليساندرو ديل بييرو","pos":"مهاجم","country":"إيطاليا","born":1974,"c1":"يوفنتوس","c2":"أنهى مسيرته في أستراليا والهند","c2k":"fact","a":["ديل بييرو","أليساندرو ديل بييرو","del piero","delpiero","alessandro del piero","Piero"],"src":"Alessandro_Del_Piero","en":{"name":"Alessandro Del Piero","pos":"Forward","country":"Italy","c1":"Juventus","c2":"Finished his career in Australia and India"}},
+{"id":"gerrard","name":"ستيفن جيرارد","pos":"وسط ملعب","country":"إنجلترا","born":1980,"c1":"ليفربول","c2":"لوس أنجلوس غالاكسي","a":["جيرارد","ستيفن جيرارد","gerrard","steven gerrard"],"src":"Steven_Gerrard","en":{"name":"Steven Gerrard","pos":"Midfielder","country":"England","c1":"Liverpool","c2":"LA Galaxy"}},
+{"id":"lampard","name":"فرانك لامبارد","pos":"وسط ملعب","country":"إنجلترا","born":1978,"c1":"تشيلسي","c2":"مانشستر سيتي","a":["لامبارد","فرانك لامبارد","lampard","frank lampard"],"src":"Frank_Lampard","en":{"name":"Frank Lampard","pos":"Midfielder","country":"England","c1":"Chelsea","c2":"Manchester City"}},
+{"id":"rooney","name":"واين روني","pos":"مهاجم","country":"إنجلترا","born":1985,"c1":"إيفرتون","c2":"مانشستر يونايتد","a":["روني","واين روني","rooney","wayne rooney"],"src":"Wayne_Rooney","en":{"name":"Wayne Rooney","pos":"Forward","country":"England","c1":"Everton","c2":"Manchester United"}},
+{"id":"beckham","name":"ديفيد بيكهام","pos":"جناح","country":"إنجلترا","born":1975,"c1":"مانشستر يونايتد","c2":"ريال مدريد","a":["بيكهام","ديفيد بيكهام","beckham","david beckham"],"src":"David_Beckham","en":{"name":"David Beckham","pos":"Winger","country":"England","c1":"Manchester United","c2":"Real Madrid"}},
+{"id":"henry","name":"تييري هنري","pos":"مهاجم","country":"فرنسا","born":1977,"c1":"آرسنال","c2":"برشلونة","a":["هنري","تييري هنري","henry","thierry henry"],"src":"Thierry_Henry","en":{"name":"Thierry Henry","pos":"Forward","country":"France","c1":"Arsenal","c2":"Barcelona"}},
+{"id":"pirlo","name":"أندريا بيرلو","pos":"وسط ملعب","country":"إيطاليا","born":1979,"c1":"ميلان","c2":"يوفنتوس","a":["بيرلو","أندريا بيرلو","pirlo","andrea pirlo"],"src":"Andrea_Pirlo","en":{"name":"Andrea Pirlo","pos":"Midfielder","country":"Italy","c1":"AC Milan","c2":"Juventus"}},
+{"id":"shevchenko","name":"أندريه شيفتشينكو","pos":"مهاجم","country":"أوكرانيا","born":1976,"c1":"دينامو كييف","c2":"ميلان","a":["شيفتشينكو","أندريه شيفتشينكو","شيفا","shevchenko","andriy shevchenko"],"src":"Andriy_Shevchenko","en":{"name":"Andriy Shevchenko","pos":"Forward","country":"Ukraine","c1":"Dynamo Kyiv","c2":"AC Milan"}},
+{"id":"romario","name":"روماريو","pos":"مهاجم","country":"البرازيل","born":1966,"c1":"أيندهوفن","c2":"برشلونة","a":["روماريو","romario","romário"],"src":"Romário","en":{"name":"Romario","pos":"Forward","country":"Brazil","c1":"PSV Eindhoven","c2":"Barcelona"}},
+{"id":"rivaldo","name":"ريفالدو","pos":"صانع ألعاب","country":"البرازيل","born":1972,"c1":"برشلونة","c2":"ميلان","a":["ريفالدو","rivaldo"],"src":"Rivaldo","en":{"name":"Rivaldo","pos":"Attacking midfielder","country":"Brazil","c1":"Barcelona","c2":"AC Milan"}},
+{"id":"batistuta","name":"غابرييل باتيستوتا","pos":"مهاجم","country":"الأرجنتين","born":1969,"c1":"فيورنتينا","c2":"روما","a":["باتيستوتا","غابرييل باتيستوتا","باتيغول","batistuta","gabriel batistuta"],"src":"Gabriel_Batistuta","en":{"name":"Gabriel Batistuta","pos":"Forward","country":"Argentina","c1":"Fiorentina","c2":"Roma"}},
+{"id":"aboutrika","name":"محمد أبو تريكة","pos":"صانع ألعاب","country":"مصر","born":1978,"c1":"الأهلي","c2":"توّج مع مصر بكأس أمم أفريقيا ثلاث مرات","c2k":"fact","a":["أبو تريكة","ابو تريكة","تريكة","aboutrika","mohamed aboutrika"],"src":"Mohamed_Aboutrika","en":{"name":"Mohamed Aboutrika","pos":"Attacking midfielder","country":"Egypt","c1":"Al Ahly","c2":"Won the Africa Cup of Nations three times with Egypt"}},
+{"id":"schmeichel","name":"بيتر شمايكل","pos":"حارس مرمى","country":"الدنمارك","born":1963,"c1":"بروندبي","c2":"مانشستر يونايتد","a":["شمايكل","شميتشل","بيتر شمايكل","schmeichel","peter schmeichel"],"src":"Peter_Schmeichel","en":{"name":"Peter Schmeichel","pos":"Goalkeeper","country":"Denmark","c1":"Brondby","c2":"Manchester United"}},
+{"id":"kahn","name":"أوليفر كان","pos":"حارس مرمى","country":"ألمانيا","born":1969,"c1":"بايرن ميونخ","c2":"أفضل لاعب في مونديال 2002","c2k":"fact","a":["كان","أوليفر كان","kahn","oliver kahn"],"src":"Oliver_Kahn","en":{"name":"Oliver Kahn","pos":"Goalkeeper","country":"Germany","c1":"Bayern Munich","c2":"Best player at the 2002 World Cup"}},
+{"id":"vanni","name":"رود فان نيستلروي","pos":"مهاجم","country":"هولندا","born":1976,"c1":"مانشستر يونايتد","c2":"ريال مدريد","a":["فان نيستلروي","نيستلروي","رود فان نيستلروي","van nistelrooy","ruud van nistelrooy","Nistelrooy"],"src":"Ruud_van_Nistelrooy","en":{"name":"Ruud van Nistelrooy","pos":"Forward","country":"Netherlands","c1":"Manchester United","c2":"Real Madrid"}},
+{"id":"cantona","name":"إريك كانتونا","pos":"مهاجم","country":"فرنسا","born":1966,"c1":"ليدز يونايتد","c2":"مانشستر يونايتد","a":["كانتونا","إريك كانتونا","cantona","eric cantona"],"src":"Eric_Cantona","en":{"name":"Eric Cantona","pos":"Forward","country":"France","c1":"Leeds United","c2":"Manchester United"}},
+{"id":"weah","name":"جورج ويا","pos":"مهاجم","country":"ليبيريا","born":1966,"c1":"موناكو","c2":"ميلان","a":["ويا","جورج ويا","weah","george weah"],"src":"George_Weah","en":{"name":"George Weah","pos":"Forward","country":"Liberia","c1":"Monaco","c2":"AC Milan"}},
+{"id":"debruyne","name":"كيفن دي بروين","pos":"وسط ملعب","country":"بلجيكا","born":1991,"c1":"فولفسبورغ","c2":"مانشستر سيتي","a":["دي بروين","كيفن دي بروين","de bruyne","kevin de bruyne","Bruyne"],"src":"Kevin_De_Bruyne","en":{"name":"Kevin De Bruyne","pos":"Midfielder","country":"Belgium","c1":"Wolfsburg","c2":"Manchester City"}},
+{"id":"vinicius","name":"فينيسيوس جونيور","pos":"جناح","country":"البرازيل","born":2000,"c1":"فلامينغو","c2":"ريال مدريد","a":["فينيسيوس","فينيسيوس جونيور","vinicius","vinícius","vinicius junior","Júnior"],"src":"Vinícius_Júnior","en":{"name":"Vinícius Júnior","pos":"Winger","country":"Brazil","c1":"Flamengo","c2":"Real Madrid"}},
+{"id":"bellingham","name":"جود بيلينغهام","pos":"وسط ملعب","country":"إنجلترا","born":2003,"c1":"بوروسيا دورتموند","c2":"ريال مدريد","a":["بيلينغهام","بيلينجهام","جود بيلينغهام","bellingham","jude bellingham"],"src":"Jude_Bellingham","en":{"name":"Jude Bellingham","pos":"Midfielder","country":"England","c1":"Borussia Dortmund","c2":"Real Madrid"}},
+{"id":"yamal","name":"لامين يامال","pos":"جناح","country":"إسبانيا","born":2007,"c1":"برشلونة","c2":"فاز بكأس أوروبا 2024 مع إسبانيا","c2k":"fact","a":["يامال","لامين يامال","yamal","lamine yamal"],"src":"Lamine_Yamal","en":{"name":"Lamine Yamal","pos":"Winger","country":"Spain","c1":"Barcelona","c2":"Won Euro 2024 with Spain"}},
+{"id":"son","name":"سون هيونغ مين","pos":"جناح","country":"كوريا الجنوبية","born":1992,"c1":"باير ليفركوزن","c2":"توتنهام","a":["سون","سون هيونغ مين","son","son heung-min","Heung-min"],"src":"Son_Heung-min","en":{"name":"Son Heung-min","pos":"Winger","country":"South Korea","c1":"Bayer Leverkusen","c2":"Tottenham Hotspur"}},
+{"id":"marmoush","name":"عمر مرموش","pos":"مهاجم","country":"مصر","born":1999,"c1":"آينتراخت فرانكفورت","c2":"مانشستر سيتي","a":["مرموش","عمر مرموش","marmoush","omar marmoush"],"src":"Omar_Marmoush","en":{"name":"Omar Marmoush","pos":"Forward","country":"Egypt","c1":"Eintracht Frankfurt","c2":"Manchester City"}},
+{"id":"ahmedhassan","name":"أحمد حسن","pos":"وسط ملعب","country":"مصر","born":1975,"c1":"الأهلي","c2":"الأكثر مشاركة مع منتخب مصر (184 مباراة)","c2k":"fact","a":["أحمد حسن","احمد حسن","ahmed hassan","Hassan"],"src":"Ahmed_Hassan_(footballer,_born_1975)","en":{"name":"Ahmed Hassan","pos":"Midfielder","country":"Egypt","c1":"Al Ahly","c2":"Most caps for Egypt (184 matches)"}},
+{"id":"hossamhassan","name":"حسام حسن","pos":"مهاجم","country":"مصر","born":1966,"c1":"الأهلي","c2":"الزمالك","a":["حسام حسن","hossam hassan","Hassan"],"src":"Hossam_Hassan","en":{"name":"Hossam Hassan","pos":"Forward","country":"Egypt","c1":"Al Ahly","c2":"Zamalek"}},
+{"id":"kane","name":"هاري كين","pos":"مهاجم","country":"إنجلترا","born":1993,"c1":"توتنهام","c2":"بايرن ميونخ","a":["هاري كين","كين","harry kane","kane"],"src":"Harry_Kane","en":{"name":"Harry Kane","pos":"Forward","country":"England","c1":"Tottenham Hotspur","c2":"Bayern Munich"}},
+{"id":"kante","name":"نغولو كانتي","pos":"وسط ملعب","country":"فرنسا","born":1991,"c1":"ليستر سيتي","c2":"تشيلسي","a":["كانتي","نغولو كانتي","n'golo kante","ngolo kante","kante"],"src":"N'Golo_Kanté","en":{"name":"N'Golo Kanté","pos":"Midfielder","country":"France","c1":"Leicester City","c2":"Chelsea"}},
+{"id":"griezmann","name":"أنطوان غريزمان","pos":"مهاجم","country":"فرنسا","born":1991,"c1":"أتلتيكو مدريد","c2":"برشلونة","a":["غريزمان","أنطوان غريزمان","griezmann","antoine griezmann"],"src":"Antoine_Griezmann","en":{"name":"Antoine Griezmann","pos":"Forward","country":"France","c1":"Atletico Madrid","c2":"Barcelona"}},
+{"id":"courtois","name":"تيبو كورتوا","pos":"حارس مرمى","country":"بلجيكا","born":1992,"c1":"تشيلسي","c2":"ريال مدريد","a":["كورتوا","تيبو كورتوا","كورتويس","courtois","thibaut courtois"],"src":"Thibaut_Courtois","en":{"name":"Thibaut Courtois","pos":"Goalkeeper","country":"Belgium","c1":"Chelsea","c2":"Real Madrid"}},
+{"id":"neuer","name":"مانويل نوير","pos":"حارس مرمى","country":"ألمانيا","born":1986,"c1":"شالكه","c2":"بايرن ميونخ","a":["نوير","مانويل نوير","neuer","manuel neuer"],"src":"Manuel_Neuer","en":{"name":"Manuel Neuer","pos":"Goalkeeper","country":"Germany","c1":"Schalke 04","c2":"Bayern Munich"}},
+{"id":"kroos","name":"توني كروس","pos":"وسط ملعب","country":"ألمانيا","born":1990,"c1":"بايرن ميونخ","c2":"ريال مدريد","a":["كروس","توني كروس","kroos","toni kroos"],"src":"Toni_Kroos","en":{"name":"Toni Kroos","pos":"Midfielder","country":"Germany","c1":"Bayern Munich","c2":"Real Madrid"}},
+{"id":"ozil","name":"مسعود أوزيل","pos":"صانع ألعاب","country":"ألمانيا","born":1988,"c1":"ريال مدريد","c2":"آرسنال","a":["أوزيل","اوزيل","مسعود أوزيل","ozil","mesut ozil"],"src":"Mesut_Özil","en":{"name":"Mesut Özil","pos":"Attacking midfielder","country":"Germany","c1":"Real Madrid","c2":"Arsenal"}},
+{"id":"robben","name":"أريين روبن","pos":"جناح","country":"هولندا","born":1984,"c1":"تشيلسي","c2":"بايرن ميونخ","a":["روبن","أريين روبن","robben","arjen robben"],"src":"Arjen_Robben","en":{"name":"Arjen Robben","pos":"Winger","country":"Netherlands","c1":"Chelsea","c2":"Bayern Munich"}},
+{"id":"vandijk","name":"فيرجيل فان دايك","pos":"مدافع","country":"هولندا","born":1991,"c1":"ساوثهامبتون","c2":"ليفربول","a":["فان دايك","فيرجيل فان دايك","van dijk","virgil van dijk","Dijk"],"src":"Virgil_van_Dijk","en":{"name":"Virgil van Dijk","pos":"Defender","country":"Netherlands","c1":"Southampton","c2":"Liverpool"}},
+{"id":"hazard","name":"إيدين هازارد","pos":"جناح","country":"بلجيكا","born":1991,"c1":"ليل","c2":"تشيلسي","a":["هازارد","إيدين هازارد","ايدين هازارد","hazard","eden hazard"],"src":"Eden_Hazard","en":{"name":"Eden Hazard","pos":"Winger","country":"Belgium","c1":"Lille","c2":"Chelsea"}},
+{"id":"dimaria","name":"أنخل دي ماريا","pos":"جناح","country":"الأرجنتين","born":1988,"c1":"بنفيكا","c2":"باريس سان جيرمان","a":["دي ماريا","أنخل دي ماريا","di maria","angel di maria","María"],"src":"Ángel_Di_María","en":{"name":"Ángel Di María","pos":"Winger","country":"Argentina","c1":"Benfica","c2":"Paris Saint-Germain"}},
+{"id":"robertocarlos","name":"روبرتو كارلوس","pos":"مدافع","country":"البرازيل","born":1973,"c1":"بالميراس","c2":"ريال مدريد","a":["روبرتو كارلوس","roberto carlos","Carlos"],"src":"Roberto_Carlos","en":{"name":"Roberto Carlos","pos":"Defender","country":"Brazil","c1":"Palmeiras","c2":"Real Madrid"}},
+{"id":"cafu","name":"كافو","pos":"مدافع","country":"البرازيل","born":1970,"c1":"روما","c2":"ميلان","a":["كافو","cafu"],"src":"Cafu","en":{"name":"Cafu","pos":"Defender","country":"Brazil","c1":"Roma","c2":"AC Milan"}},
+{"id":"riquelme","name":"خوان رومان ريكيلمي","pos":"صانع ألعاب","country":"الأرجنتين","born":1978,"c1":"بوكا جونيورز","c2":"فياريال","a":["ريكيلمي","خوان رومان ريكيلمي","riquelme","juan roman riquelme"],"src":"Juan_Román_Riquelme","en":{"name":"Juan Román Riquelme","pos":"Attacking midfielder","country":"Argentina","c1":"Boca Juniors","c2":"Villarreal"}},
+{"id":"tevez","name":"كارلوس تيفيز","pos":"مهاجم","country":"الأرجنتين","born":1984,"c1":"بوكا جونيورز","c2":"مانشستر سيتي","a":["تيفيز","كارلوس تيفيز","tevez","carlos tevez"],"src":"Carlos_Tevez","en":{"name":"Carlos Tevez","pos":"Forward","country":"Argentina","c1":"Boca Juniors","c2":"Manchester City"}},
+{"id":"puyol","name":"كارليس بويول","pos":"مدافع","country":"إسبانيا","born":1978,"c1":"برشلونة","c2":"لعب كل مسيرته مع برشلونة","c2k":"fact","a":["بويول","كارليس بويول","puyol","carles puyol"],"src":"Carles_Puyol","en":{"name":"Carles Puyol","pos":"Defender","country":"Spain","c1":"Barcelona","c2":"Spent his whole career at Barcelona"}},
+{"id":"torres","name":"فرناندو توريس","pos":"مهاجم","country":"إسبانيا","born":1984,"c1":"أتلتيكو مدريد","c2":"ليفربول","a":["توريس","فرناندو توريس","torres","fernando torres"],"src":"Fernando_Torres","en":{"name":"Fernando Torres","pos":"Forward","country":"Spain","c1":"Atletico Madrid","c2":"Liverpool"}},
+{"id":"cannavaro","name":"فابيو كانافارو","pos":"مدافع","country":"إيطاليا","born":1973,"c1":"بارما","c2":"يوفنتوس","a":["كانافارو","فابيو كانافارو","cannavaro","fabio cannavaro"],"src":"Fabio_Cannavaro","en":{"name":"Fabio Cannavaro","pos":"Defender","country":"Italy","c1":"Parma","c2":"Juventus"}},
+{"id":"nesta","name":"أليساندرو نيستا","pos":"مدافع","country":"إيطاليا","born":1976,"c1":"لاتسيو","c2":"ميلان","a":["نيستا","أليساندرو نيستا","nesta","alessandro nesta"],"src":"Alessandro_Nesta","en":{"name":"Alessandro Nesta","pos":"Defender","country":"Italy","c1":"Lazio","c2":"AC Milan"}},
+{"id":"zanetti","name":"خافيير زانيتي","pos":"مدافع","country":"الأرجنتين","born":1973,"c1":"إنتر ميلان","c2":"لعب 19 موسماً مع إنتر ميلان","c2k":"fact","a":["زانيتي","خافيير زانيتي","zanetti","javier zanetti"],"src":"Javier_Zanetti","en":{"name":"Javier Zanetti","pos":"Defender","country":"Argentina","c1":"Inter Milan","c2":"Played 19 seasons for Inter Milan"}},
+{"id":"keane","name":"روي كين","pos":"وسط ملعب","country":"إيرلندا","born":1971,"c1":"مانشستر يونايتد","c2":"سلتيك","a":["روي كين","roy keane","Keane"],"src":"Roy_Keane","en":{"name":"Roy Keane","pos":"Midfielder","country":"Ireland","c1":"Manchester United","c2":"Celtic"}},
+{"id":"shearer","name":"آلان شيرر","pos":"مهاجم","country":"إنجلترا","born":1970,"c1":"بلاكبيرن روفرز","c2":"نيوكاسل","a":["شيرر","آلان شيرر","alan shearer","shearer"],"src":"Alan_Shearer","en":{"name":"Alan Shearer","pos":"Forward","country":"England","c1":"Blackburn Rovers","c2":"Newcastle United"}},
+{"id":"owen","name":"مايكل أوين","pos":"مهاجم","country":"إنجلترا","born":1979,"c1":"ليفربول","c2":"ريال مدريد","a":["أوين","مايكل أوين","owen","michael owen"],"src":"Michael_Owen","en":{"name":"Michael Owen","pos":"Forward","country":"England","c1":"Liverpool","c2":"Real Madrid"}},
+{"id":"elneny","name":"محمد النني","pos":"وسط ملعب","country":"مصر","born":1992,"c1":"بازل","c2":"آرسنال","a":["النني","محمد النني","elneny","mohamed elneny"],"src":"Mohamed_Elneny","en":{"name":"Mohamed Elneny","pos":"Midfielder","country":"Egypt","c1":"Basel","c2":"Arsenal"}},
+{"id":"trezeguet","name":"محمود حسن تريزيغيه","pos":"جناح","country":"مصر","born":1994,"c1":"الأهلي","c2":"أستون فيلا","a":["تريزيغيه","تريزيجيه","محمود حسن","trezeguet","mahmoud trezeguet","mahmoud hassan"],"src":"Trézéguet_(Egyptian_footballer)","en":{"name":"Trezeguet","pos":"Winger","country":"Egypt","c1":"Al Ahly","c2":"Aston Villa"}},
+{"id":"elhadary","name":"عصام الحضري","pos":"حارس مرمى","country":"مصر","born":1973,"c1":"الأهلي","c2":"الزمالك","a":["الحضري","عصام الحضري","el hadary","essam el hadary","hadary"],"src":"Essam_El_Hadary","en":{"name":"Essam El Hadary","pos":"Goalkeeper","country":"Egypt","c1":"Al Ahly","c2":"Zamalek"}},
+{"id":"aldawsari","name":"سالم الدوسري","pos":"جناح","country":"السعودية","born":1991,"c1":"الهلال","c2":"فياريال","a":["الدوسري","سالم الدوسري","salem al dawsari","al dawsari"],"src":"Salem_Al-Dawsari","en":{"name":"Salem Al-Dawsari","pos":"Winger","country":"Saudi Arabia","c1":"Al Hilal","c2":"Villarreal"}},
+{"id":"ziyech","name":"حكيم زياش","pos":"جناح","country":"المغرب","born":1993,"c1":"أياكس","c2":"تشيلسي","a":["زياش","حكيم زياش","ziyech","hakim ziyech"],"src":"Hakim_Ziyech","en":{"name":"Hakim Ziyech","pos":"Winger","country":"Morocco","c1":"Ajax","c2":"Chelsea"}},
+{"id":"bounou","name":"ياسين بونو","pos":"حارس مرمى","country":"المغرب","born":1991,"c1":"إشبيلية","c2":"الهلال","a":["بونو","ياسين بونو","bono","bounou","yassine bounou"],"src":"Yassine_Bounou","en":{"name":"Yassine Bounou","pos":"Goalkeeper","country":"Morocco","c1":"Sevilla","c2":"Al Hilal"}},
+{"id":"koulibaly","name":"كاليدو كوليبالي","pos":"مدافع","country":"السنغال","born":1991,"c1":"نابولي","c2":"تشيلسي","a":["كوليبالي","كاليدو كوليبالي","koulibaly","kalidou koulibaly"],"src":"Kalidou_Koulibaly","en":{"name":"Kalidou Koulibaly","pos":"Defender","country":"Senegal","c1":"Napoli","c2":"Chelsea"}},
+{"id":"osimhen","name":"فيكتور أوسيمين","pos":"مهاجم","country":"نيجيريا","born":1998,"c1":"ليل","c2":"نابولي","a":["أوسيمين","فيكتور أوسيمين","osimhen","victor osimhen"],"src":"Victor_Osimhen","en":{"name":"Victor Osimhen","pos":"Forward","country":"Nigeria","c1":"Lille","c2":"Napoli"}},
+{"id":"okocha","name":"جاي جاي أوكوتشا","pos":"صانع ألعاب","country":"نيجيريا","born":1973,"c1":"فنربخشة","c2":"باريس سان جيرمان","a":["أوكوتشا","جاي جاي أوكوتشا","okocha","jay jay okocha","jay-jay okocha"],"src":"Jay-Jay_Okocha","en":{"name":"Jay-Jay Okocha","pos":"Attacking midfielder","country":"Nigeria","c1":"Fenerbahce","c2":"Paris Saint-Germain"}},
+{"id":"essien","name":"مايكل إيسيان","pos":"وسط ملعب","country":"غانا","born":1982,"c1":"ليون","c2":"تشيلسي","a":["إيسيان","مايكل إيسيان","essien","michael essien"],"src":"Michael_Essien","en":{"name":"Michael Essien","pos":"Midfielder","country":"Ghana","c1":"Lyon","c2":"Chelsea"}},
+{"id":"distefano","name":"ألفريدو دي ستيفانو","pos":"مهاجم","country":"الأرجنتين","born":1926,"c1":"ريفر بليت","c2":"ريال مدريد","a":["دي ستيفانو","ألفريدو دي ستيفانو","di stefano","alfredo di stefano","Stefano"],"src":"Alfredo_Di_Stéfano","en":{"name":"Alfredo Di Stefano","pos":"Forward","country":"Argentina","c1":"River Plate","c2":"Real Madrid"}},
+{"id":"puskas","name":"فيرينتس بوشكاش","pos":"مهاجم","country":"المجر","born":1927,"c1":"بودابست هونفيد","c2":"ريال مدريد","a":["بوشكاش","فيرينتس بوشكاش","puskas","ferenc puskas"],"src":"Ferenc_Puskás","en":{"name":"Ferenc Puskas","pos":"Forward","country":"Hungary","c1":"Budapest Honved","c2":"Real Madrid"}},
+{"id":"eusebio","name":"أوزيبيو","pos":"مهاجم","country":"البرتغال","born":1942,"c1":"بنفيكا","c2":"بوسطن مينوتمن","a":["أوزيبيو","اوزيبيو","eusebio"],"src":"Eusébio","en":{"name":"Eusebio","pos":"Forward","country":"Portugal","c1":"Benfica","c2":"Boston Minutemen"}},
+{"id":"garrincha","name":"غارينشا","pos":"جناح","country":"البرازيل","born":1933,"c1":"بوتافوغو","c2":"كورينثيانز","a":["غارينشا","garincha","garrincha"],"src":"Garrincha","en":{"name":"Garrincha","pos":"Winger","country":"Brazil","c1":"Botafogo","c2":"Corinthians"}},
+{"id":"gerdmuller","name":"جيرد مولر","pos":"مهاجم","country":"ألمانيا","born":1945,"c1":"بايرن ميونخ","c2":"فورت لودرديل سترايكرز","a":["مولر","جيرد مولر","gerd muller","Muller"],"src":"Gerd_Müller","en":{"name":"Gerd Muller","pos":"Forward","country":"Germany","c1":"Bayern Munich","c2":"Fort Lauderdale Strikers"}},
+{"id":"best","name":"جورج بست","pos":"جناح","country":"أيرلندا الشمالية","born":1946,"c1":"مانشستر يونايتد","c2":"فولهام","a":["بست","جورج بست","best","george best"],"src":"George_Best","en":{"name":"George Best","pos":"Winger","country":"Northern Ireland","c1":"Manchester United","c2":"Fulham"}},
+{"id":"falcao","name":"راداميل فالكاو","pos":"مهاجم","country":"كولومبيا","born":1986,"c1":"بورتو","c2":"أتلتيكو مدريد","a":["فالكاو","راداميل فالكاو","falcao","radamel falcao"],"src":"Radamel_Falcao","en":{"name":"Radamel Falcao","pos":"Forward","country":"Colombia","c1":"Porto","c2":"Atletico Madrid"}}
+]/*PLAYERS_END*/;
+
+var LABELS = {pos:"المركز", country:"البلد", born:"الميلاد", c1:"نادي", c2:"نادي آخر", fact:"معلومة"};
+var LABELS_EN = {pos:"Position", country:"Country", born:"Born", c1:"Club", c2:"Another club", fact:"Fact"};
+function LBL(k){ return LANG === "ar" ? LABELS[k] : LABELS_EN[k]; }
+var DECADES = {1940:"الأربعينيات",1950:"الخمسينيات",1960:"الستينيات",1970:"السبعينيات",1980:"الثمانينيات",1990:"التسعينيات",2000:"الألفية الجديدة"};
+var DAY0 = Date.UTC(2026,0,1);
+var SHARE_URL = "https://tahaegy.github.io/khammen-el-kora/";
+var LS_KEY = "khammen_v1";
+
+function firstLetter(p){ return String(LANG === "ar" ? p.name : (p.en ? p.en.name : p.name)).trim().charAt(0); }
+function decadeLabel(y){ var d = Math.floor(y/10)*10; return DECADES[d] || ("عقد " + d); }
+function decadeLabelEn(y){ return Math.floor(y / 10) * 10 + "s"; }
+
+/* كل لاعب عنده نسخة إنجليزية (p.en) من الاسم والمركز والبلد والأندية، فالأدلة بتتترجم كلها */
+function cluesOf(p){
+  var ar = LANG === "ar", en = p.en || {};
+  return [
+    {k:LBL("country"), v:(ar ? p.country : (en.country || p.country))},
+    {k:LBL("born"), v:(ar ? decadeLabel(p.born) : decadeLabelEn(p.born))},
+    {k:LBL("pos"), v:(ar ? p.pos : (en.pos || p.pos))},
+    {k:LBL("c1"), v:(ar ? p.c1 : (en.c1 || p.c1))},
+    {k:(p.c2k === "fact" ? LBL("fact") : LBL("c2")), v:(ar ? p.c2 : (en.c2 || p.c2))}
+  ];
+}
+
+/* ---------- text normalisation for answers ---------- */
+function norm(s){
+  s = String(s || "").toLowerCase();
+  s = s.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, "");   /* diacritics + tatweel */
+  s = s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+  try{ s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }catch(e){}   /* Mbappé = mbappe */
+  s = s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  s = s.replace(/\s+/g, " ");
+  if (s.length > 3 && s.indexOf("ال") === 0) s = s.slice(2);
+  return s;
+}
+function aliasesOf(p){ return (p.a || []).map(norm).concat([norm(p.name)]); }
+function isCorrect(p, guess){
+  var g = norm(guess);
+  if (!g) return false;
+  var list = aliasesOf(p);
+  for (var i = 0; i < list.length; i++) if (list[i] === g) return true;
+  return false;
+}
+
+/* ---------- dates ---------- */
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function dayNumber(){
+  var d = new Date();
+  var u = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(1, Math.round((u - DAY0) / 86400000) + 1);
+}
+/* ترتيب اللاعبين في كل دورة: كل لاعب بيظهر مرة واحدة بالظبط قبل ما أي لاعب
+   يتكرر. الدورة = عدد اللاعبين، وترتيبها متولّد من رقمها، فالنتيجة واحدة لكل
+   الناس في نفس اليوم ومن غير خادم. */
+function seedRng(seed){
+  var a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function cycleOrder(cycle, n){
+  var order = [], c, i, j, t, arr, rnd;
+  for (c = 0; c <= cycle; c++) {
+    rnd = seedRng((Math.imul(c + 1, 2654435761) ^ 0x5f356495) >>> 0);
+    arr = [];
+    for (i = 0; i < n; i++) arr.push(i);
+    for (i = n - 1; i > 0; i--) {
+      j = Math.floor(rnd() * (i + 1));
+      t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    /* مفيش لاعب يتكرر في يومين ورا بعض على حدود الدورة */
+    if (c > 0 && n > 1 && arr[0] === order[n - 1]) { t = arr[0]; arr[0] = arr[1]; arr[1] = t; }
+    order = arr;
+  }
+  return order;
+}
+function dayIndex(dayNum, n){
+  var d = Math.max(1, dayNum) - 1;
+  return cycleOrder(Math.floor(d / n), n)[d % n];
+}
+
+/* ---------- storage ---------- */
+function readStore(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch(e){ return {}; }
+}
+function writeStore(o){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch(e){}
+}
+function getStats(){
+  var s = readStore().stats || {};
+  return {played:s.played||0, won:s.won||0, streak:s.streak||0, best:s.best||0, lastDay:s.lastDay||0};
+}
+function saveStats(s){ var o = readStore(); o.stats = s; writeStore(o); }
+
+/* ---------- state ---------- */
+var state = {
+  mode: "daily",      /* daily | practice */
+  idx: 0,
+  guesses: [],        /* wrong guesses */
+  status: "playing",  /* playing | won | lost */
+  counted: false,
+  hint: false         /* first-letter hint used */
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var cluesEl = $("clues"), attemptsEl = $("attempts"), formEl = $("guessForm"),
+    inputEl = $("guessInput"), fbEl = $("feedback"), badgeEl = $("modeBadge"),
+    resultEl = $("resultCard"), scoreEl = $("scoreNum"), answerEl = $("answerName"),
+    squaresEl = $("squares"), shareOutEl = $("shareOut"), shareNoteEl = $("shareNote"),
+    statsEl = $("stats"), practiceBtn = $("practiceBtn"),
+    streakLineEl = $("streakLine"), dailyBtn = $("dailyBtn"), freeBtn = $("freeBtn"),
+    gameCardEl = $("gameCard"), modeRowEl = $("modeRow");
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];
+  });
+}
+
+/* ---------- sponsor slot ---------- */
+function setSponsor(name){
+  var s = String(name == null ? "" : name).replace(/\s+/g, " ").trim();
+  var bar = $("sponsorBar"), nm = $("sponsorName"),
+      line = $("resultSponsor"), lnm = $("resultSponsorName");
+  if (!bar || !line) return;
+  bar.hidden = !s;
+  line.hidden = !s;
+  nm.textContent = s;
+  lnm.textContent = s;
+  SPONSOR_NAME = s;
+}
+
+/* ---------- round setup ---------- */
+function startDaily(){
+  state.mode = "daily";
+  state.idx = dayIndex(dayNumber(), PLAYERS.length);
+  state.guesses = [];
+  state.status = "playing";
+  state.counted = false;
+  state.hint = false;
+  var saved = readStore().daily;
+  if (saved && saved.day === todayKey() && saved.idx === state.idx) {
+    state.guesses = Array.isArray(saved.guesses) ? saved.guesses : [];
+    state.status = saved.status || "playing";
+    state.counted = !!saved.counted;
+    state.hint = !!saved.hint;
+  }
+  inputEl.value = "";
+  fbEl.textContent = "";
+  render();
+}
+
+function startPractice(keepQuiet){
+  var prev = state.idx, n = PLAYERS.length, i = 0, pick = prev;
+  var dailyIdx = dayIndex(dayNumber(), n);
+  while (i < 60) {
+    pick = Math.floor(Math.random() * n);
+    if (pick !== prev && pick !== dailyIdx) break;
+    i++;
+  }
+  state.mode = "practice";
+  state.idx = pick;
+  state.guesses = [];
+  state.status = "playing";
+  state.counted = false;
+  state.hint = false;
+  inputEl.value = "";
+  if (!keepQuiet) fbEl.textContent = "";
+  render();
+}
+
+/* ---------- persistence of the daily round ---------- */
+function saveDaily(){
+  if (state.mode !== "daily") return;
+  var o = readStore();
+  o.daily = {day: todayKey(), idx: state.idx, guesses: state.guesses, status: state.status, counted: state.counted, hint: state.hint};
+  writeStore(o);
+}
+
+/* ---------- game flow ---------- */
+function scoreFor(){
+  if (state.status !== "won") return 0;
+  var s = 6 - state.guesses.length - (state.hint ? 1 : 0);
+  return s > 0 ? s : 0;
+}
+
+function submitGuess(text){
+  if (state.status !== "playing") return;
+  var guess = String(text || "").trim();
+  if (!guess) return;
+  var p = PLAYERS[state.idx];
+  if (isCorrect(p, guess)) {
+    state.status = "won";
+    finish();
+    return;
+  }
+  var hadAll = state.guesses.length >= 5;
+  state.guesses.push(guess);
+  if (state.guesses.length >= 6) {
+    state.status = "lost";
+    finish();
+    return;
+  }
+  saveDaily();
+  fbEl.className = "feedback bad";
+  if (hadAll) {
+    fbEl.textContent = tx("خطأ. كل الأدلة ظاهرة، هذه آخر محاولة.",
+                           "Wrong. Every clue is showing now, and this is your last try.");
+  } else {
+    var left = 6 - state.guesses.length;
+    fbEl.textContent = tx("خطأ. ظهر دليل جديد، وعندك " + (left === 1 ? "محاولة واحدة" : left + " محاولات") + ".",
+                           "Wrong. A new clue is showing and you have " + (left === 1 ? "1 try" : left + " tries") + " left.");
+  }
+  inputEl.value = "";
+  render();
+  formEl.classList.remove("shake");
+  void formEl.offsetWidth;
+  formEl.classList.add("shake");
+  inputEl.focus();
+}
+
+function finish(){
+  var p = PLAYERS[state.idx];
+  cnt("rounds");
+  if (state.mode === "daily" && !state.counted) {
+    state.counted = true;
+    var s = getStats(), dn = dayNumber();
+    s.played = s.played + 1;
+    if (state.status === "won") {
+      s.won = s.won + 1;
+      s.streak = (s.lastDay === dn - 1) ? s.streak + 1 : 1;
+      if (s.streak > s.best) s.best = s.streak;
+    } else {
+      s.streak = 0;
+    }
+    s.lastDay = dn;
+    saveStats(s);
+  }
+  if (!installedAlready()) setGate(true);
+  saveDaily();
+  inputEl.value = "";
+  fbEl.className = "feedback " + (state.status === "won" ? "good" : "bad");
+  fbEl.textContent = state.status === "won"
+    ? t("إجابة صحيحة. برافو!")
+    : tx("انتهت المحاولات. اللاعب كان " + p.name + ".", "Out of tries. The player was " + p.en.name + ".");
+  render();
+}
+
+function shareGrid(){
+  var out = "";
+  for (var i = 0; i < 6; i++) {
+    if (i < state.guesses.length) out += "⬛";
+    else if (state.status === "won" && i === state.guesses.length) out += (state.hint ? "🟨" : "🟩");
+    else out += "⬜";
+  }
+  return out;
+}
+function attemptsUsed(){
+  return state.status === "won" ? state.guesses.length + 1 : 6;
+}
+
+function squaresHtml(){
+  var h = "";
+  for (var i = 0; i < 6; i++) {
+    var c = "sq";
+    if (i < state.guesses.length) c += " miss";
+    else if (state.status === "won" && i === state.guesses.length) c += " hit";
+    else c += " unused";
+    h += '<span class="' + c + '"></span>';
+  }
+  return h;
+}
+
+function shareText(){
+  var daily = state.mode === "daily";
+  var name = LANG === "ar" ? "خمّن اللاعب" : "Guess the Footballer";
+  var lines = [
+    daily ? (name + " #" + dayNumber()) : tx(name + " (تدريب)", name + " (practice)"),
+    "\u200E" + shareGrid()
+  ];
+  var score = (state.status === "won" ? attemptsUsed() : "X") + "/6";
+  if (daily) lines.push(score + tx(" · 🔥 متتالية " + getStats().streak, " · 🔥 Streak " + getStats().streak));
+  else lines.push(score);
+  if (SPONSOR_NAME) lines.push(tx("برعاية " + SPONSOR_NAME, "Sponsored by " + SPONSOR_NAME));
+  lines.push(SHARE_URL);
+  return lines.join("\n");
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  var p = PLAYERS[state.idx];
+  var clues = cluesOf(p);
+  var revealed = state.status === "playing" ? Math.min(state.guesses.length + 1, 5) : 5;
+
+  var html = "";
+  for (var i = 0; i < clues.length; i++) {
+    var open = i < revealed;
+    var fresh = (state.status === "playing" && i === revealed - 1);
+    html += '<div class="clue' + (open ? "" : " locked") + (fresh ? " new" : "") + '">' +
+              '<span class="k">' + esc(clues[i].k) + '</span>' +
+              '<span class="v">' + (open ? esc(clues[i].v) : t("مخفي")) + '</span>' +
+            '</div>';
+  }
+  cluesEl.innerHTML = html;
+
+  var dots = "";
+  for (var j = 0; j < 6; j++) {
+    var cls = "dot";
+    if (j < state.guesses.length) cls += " wrong";
+    else if (state.status === "won" && j === state.guesses.length) cls += " right";
+    dots += '<span class="' + cls + '"></span>';
+  }
+  attemptsEl.innerHTML = dots;
+
+  badgeEl.textContent = state.mode === "daily"
+    ? tx("اليوم #" + dayNumber(), "Today #" + dayNumber())
+    : t("تدريب");
+  badgeEl.className = "badge" + (state.mode === "practice" ? " practice" : "");
+
+  var over = state.status !== "playing";
+  formEl.hidden = over;
+  inputEl.disabled = over;
+
+  var hintRow = $("hintRow"), hintBtn = $("hintBtn"), hintText = $("hintText");
+  hintRow.hidden = over;
+  if (!over) {
+    if (state.hint) {
+      hintBtn.hidden = true;
+      hintText.hidden = false;
+      hintText.textContent = tx("أول حرف من الاسم الأول: «" + firstLetter(p) + "» وخُصمت نقطة",
+                                "First letter of the first name: \"" + firstLetter(p) + "\". One point off.");
+    } else {
+      hintBtn.hidden = false;
+      hintText.hidden = true;
+      hintText.textContent = "";
+    }
+  }
+
+  if (over) {
+    resultEl.hidden = false;
+    scoreEl.textContent = scoreFor();
+    answerEl.textContent = LANG === "ar" ? p.name : p.en.name;
+    var used = state.guesses.length + 1;
+    $("answerLabel").textContent = state.status === "won"
+      ? (used === 1 ? t("أحرزته من أول محاولة") : tx("أحرزته من " + used + " محاولات", "Guessed in " + used + " tries"))
+      : t("انتهت المحاولات، واللاعب هو");
+    squaresEl.innerHTML = squaresHtml();
+    shareOutEl.textContent = shareText();
+    shareOutEl.hidden = false;
+    shareNoteEl.textContent = "";
+    shareNoteEl.className = "note";
+    if (state.mode === "daily") {
+      var st = getStats();
+      streakLineEl.hidden = false;
+      streakLineEl.textContent = st.streak > 0
+        ? tx("🔥 متتالية " + (st.streak === 1 ? "يوم واحد" : st.streak + " أيام") + " · أفضل متتالية " + st.best,
+             "🔥 Streak " + (st.streak === 1 ? "1 day" : st.streak + " days") + " · Best streak " + st.best)
+        : t("المتتالية اتقطعت النهاردة. العب بكرة وتبدأ من جديد.");
+    } else {
+      streakLineEl.hidden = true;
+      streakLineEl.textContent = "";
+    }
+  } else {
+    resultEl.hidden = true;
+  }
+
+  /* البوابة: بعد أول دور كامل، اللعب الجديد مفتوح بس لو اللعبة متثبتة */
+  var locked = gateLocked();
+  if (locked && !window.__lockCounted) { window.__lockCounted = true; cnt("locked"); }
+  gameCardEl.hidden = locked;
+  modeRowEl.hidden = locked;
+  dailyBtn.disabled = locked;
+  freeBtn.disabled = locked;
+  practiceBtn.hidden = locked;
+  practiceBtn.disabled = locked;
+  renderInstall(over);
+  renderStrip();
+
+  var s = getStats();
+  dailyBtn.className = "modeBtn" + (state.mode === "daily" ? " on" : "");
+  freeBtn.className = "modeBtn" + (state.mode === "practice" ? " on" : "");
+  dailyBtn.textContent = s.streak > 0 ? tx("لاعب اليوم · 🔥 " + s.streak, "Player of the day · 🔥 " + s.streak) : t("لاعب اليوم");
+
+  statsEl.textContent = s.played
+    ? tx("لعبت " + s.played + " · فزت " + s.won + " · متتالية " + s.streak + " · أفضل " + s.best,
+         "Played " + s.played + " · Won " + s.won + " · Streak " + s.streak + " · Best " + s.best)
+    : t("لم تُكمل جولة يومية بعد");
+  practiceBtn.textContent = state.mode === "daily" ? t("لاعب عشوائي (تدريب)") : t("لاعب عشوائي آخر (تدريب)");
+}
+
+/* ---------- clipboard ---------- */
+function copyText(t){
+  return new Promise(function(resolve){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy(t)); });
+    } else {
+      resolve(fallbackCopy(t));
+    }
+  });
+}
+function fallbackCopy(t){
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
+
+/* ---------- events ---------- */
+formEl.addEventListener("submit", function(e){
+  e.preventDefault();
+  submitGuess(inputEl.value);
+});
+
+$("shareBtn").addEventListener("click", function(){
+  var t = shareText();
+  copyText(t).then(function(ok){
+    shareOutEl.textContent = t;
+    shareOutEl.hidden = false;
+    shareNoteEl.textContent = ok ? t("تم نسخ النتيجة إلى الحافظة") : t("النسخ التلقائي غير متاح هنا، انسخ النص من الصندوق أعلاه");
+    shareNoteEl.className = "note" + (ok ? "" : " bad");
+  });
+});
+
+$("waBtn").addEventListener("click", function(){
+  window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
+});
+
+dailyBtn.addEventListener("click", function(){
+  if (gateLocked()) { renderInstall(); return; }
+  if (state.mode === "daily") { inputEl.focus({preventScroll:true}); return; }
+  startDaily();
+  fbEl.textContent = "";
+  inputEl.focus({preventScroll:true});
+});
+
+freeBtn.addEventListener("click", function(){
+  if (gateLocked()) { renderInstall(); return; }
+  if (state.mode === "practice") { startPractice(); return; }
+  startPractice();
+  inputEl.focus({preventScroll:true});
+});
+
+practiceBtn.addEventListener("click", function(){
+  if (gateLocked()) { renderInstall(); return; }
+  startPractice();
+});
+
+$("hintBtn").addEventListener("click", function(){
+  if (state.status !== "playing" || state.hint) return;
+  state.hint = true;
+  saveDaily();
+  render();
+  inputEl.focus({preventScroll:true});
+});
+
+/* ---------- install ask + the gate ---------- */
+var INSTALL_KEY = "khammen_install_dismissed";
+var GATE_KEY = "khammen_gate";
+var installEvent = null;
+var installCard = $("installCard"), installBtn = $("installBtn"),
+    installSteps = $("installSteps"), installLink = $("installLink"),
+    openBrowserBtn = $("openBrowserBtn"),
+    installTitle = $("installTitle"), installWhy = $("installWhy");
+/* شريط التثبيت الصغير اللي بيبان وإنت بتلعب (تحت كارت اللعب) */
+var installStrip = $("installStrip"), stripBtn = $("stripBtn"),
+    stripNote = $("stripNote");
+
+function isStandalone(){
+  try {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: minimal-ui)").matches) return true;
+  } catch(e){}
+  return navigator.standalone === true;
+}
+function installState(){
+  try { return localStorage.getItem(INSTALL_KEY) || ""; } catch(e){ return ""; }
+}
+function markInstall(v){
+  try { if (v) localStorage.setItem(INSTALL_KEY, v); else localStorage.removeItem(INSTALL_KEY); } catch(e){}
+}
+/* التثبيت بيتحدد من الصفحة اللي مفتوحة دلوقتي، مش من فلاج مخزّن.
+   مسح التطبيق من على الشاشة مش بيمسح localStorage، فالفلاج القديم بيفضل يقول
+   «متثبت» وهو مش متثبت، والبوابة تفضل مفتوحة للأبد. */
+var JUST_INSTALLED = false;   /* التثبيت حصل في الصفحة دي دلوقتي (appinstalled أو قبول النافذة) */
+var WAS_INSTALLED = false;    /* كان متثبت قبل كده، والصفحة دي مش مفتوحة كتطبيق */
+function installedAlready(){
+  return isStandalone() || JUST_INSTALLED;
+}
+/* لو الفلاج بيقول متثبت وإحنا في تاب عادي: نشيله، ونفتكر إنه كان متثبت للنصايح بس */
+function reconcileInstall(){
+  if (isStandalone()) return;
+  if (installState() === "installed") {
+    WAS_INSTALLED = true;
+    markInstall("");
+  }
+}
+function gateOn(){
+  try { return localStorage.getItem(GATE_KEY) === "1"; } catch(e){ return false; }
+}
+function setGate(v){
+  try { if (v) localStorage.setItem(GATE_KEY, "1"); else localStorage.removeItem(GATE_KEY); } catch(e){}
+}
+function isIOS(){
+  var ua = navigator.userAgent || "";
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+function isAndroidChrome(){
+  var ua = navigator.userAgent || "";
+  if (!/Android/.test(ua)) return false;
+  if (!/Chrome\/\d+/.test(ua)) return false;
+  return !/EdgA|OPR\/|SamsungBrowser|Firefox/.test(ua);
+}
+/* سفاري على الآيفون بس هو اللي فيه «إضافة إلى الشاشة الرئيسية»؛ كروم/فايرفوكس على iOS لأ */
+function isIOSSafari(){
+  if (!isIOS()) return false;
+  var ua = navigator.userAgent || "";
+  if (!/Safari\//.test(ua)) return false;
+  return !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+}
+/* متصفحات جوّه تطبيقات (واتساب/فيسبوك/انستجرام/تليجرام): beforeinstallprompt مش بيطلع فيها
+   أصلاً، ومفيش قائمة متصفح تنفع، فالتثبيت من جواها مستحيل. مينفعش نقفل اللعب على حد فيها. */
+function isInAppBrowser(){
+  var ua = navigator.userAgent || "";
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|musical_ly|BytedanceWebview|Twitter|Pinterest|TikTok/i.test(ua)) return true;
+  if (/; wv\)/.test(ua)) return true;                  /* Android WebView */
+  if (isIOS() && !/Safari\//.test(ua)) return true;    /* iOS WebView */
+  return false;
+}
+/* إيه نوع طريق التثبيت المتاح هنا؟ */
+function installPathKind(){
+  if (installEvent) return "prompt";                    /* أندرويد كروم: نافذة التثبيت جاهزة */
+  if (isInAppBrowser()) return "inapp";                 /* جوّه واتساب/فيسبوك: مفيش تثبيت */
+  if (isAndroidChrome()) return "chrome";               /* كروم أندرويد: قائمة المتصفح فيها «تثبيت التطبيق» */
+  if (isIOSSafari()) return "ios";                      /* سفاري آيفون: زر المشاركة */
+  return "none";                                        /* متصفح مالوش تثبيت خالص */
+}
+/* البوابة قافلة في كل المتصفحات. مفيش لعب تاني غير بعد تثبيت حقيقي.
+   اللي جوّه واتساب/فيسبوك بنوريه زرار يفتحه في كروم، واللعب يفضل مقفول عليه لحد ما يثبت. */
+function gateLocked(){ return gateOn() && !installedAlready(); }
+
+var APP_URL = "https://tahaegy.github.io/khammen-el-kora/";
+var OPEN_MODE = "";
+function setOpenBtn(mode, label){
+  OPEN_MODE = mode;
+  openBrowserBtn.textContent = label;
+  openBrowserBtn.href = (mode === "chrome")
+    ? "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end"
+    : "#";
+  openBrowserBtn.hidden = false;
+}
+
+function renderInstall(over){
+  if (!installCard) return;
+  installCard.hidden = true;
+  installBtn.hidden = true;
+  installSteps.hidden = true;
+  installLink.hidden = true;
+  openBrowserBtn.hidden = true;
+  if (installedAlready()) { if (gateOn()) setGate(false); return; }
+  if (!gateOn()) return;
+  installCard.hidden = false;
+  if (!window.__cardCounted) { window.__cardCounted = true; cnt("card"); }
+  var finished = (typeof over === "boolean") ? over : (state.status !== "playing");
+  if (finished) {
+    installTitle.textContent = t("متضيّعش متتاليتك");
+    installWhy.textContent = t("لاعب جديد كل يوم. ثبّت اللعبة تبقى على شاشتك وتفتحها بضغطة، ومتتاليتك محفوظة.");
+  } else {
+    installTitle.textContent = t("ثبّت اللعبة تكمل اللعب");
+    installWhy.textContent = t("دورك النهاردة خلص. لاعب جديد كل يوم، والتثبيت هو اللي يفتح لك دور بكرة ويحفظ متتاليتك.");
+  }
+  if (installEvent) { installBtn.hidden = false; return; }
+  var kind = installPathKind();
+  if (kind === "inapp" || kind === "none") {
+    /* مفيش تثبيت من جوّه المتصفح ده: بنفتح له طريق حقيقي لمتصفح يثبت، واللعب فاضل مقفول */
+    if (isIOS()) {
+      installSteps.textContent = t("إنت جوّه متصفح جوه تطبيق، والتثبيت مش شغال من هنا. انسخ اللينك والصقه في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية». اللعب مش هيكمل غير بعد التثبيت.");
+      setOpenBtn("copy", t("انسخ اللينك"));
+    } else if (/Android/.test(navigator.userAgent || "")) {
+      installSteps.textContent = WAS_INSTALLED
+        ? t("افتحها في كروم. ولو اللعبة لسه متثبتة عندك، افتحها من الأيقونة اللي على شاشتك واللعب هيفتح على طول.")
+        : t("التثبيت مش شغال من المتصفح اللي إنت فيه. افتحها في كروم وثبّتها من هناك — اللعب مش هيكمل غير بعد التثبيت.");
+      setOpenBtn("chrome", t("افتحها في كروم"));
+    } else {
+      installSteps.textContent = t("المتصفح ده مش بيثبّت تطبيقات. افتح اللعبة في كروم أو سفاري وثبّتها عشان تكمل لعب.");
+      installLink.hidden = false;
+    }
+    installSteps.hidden = false;
+    return;
+  }
+  if (kind === "ios") {
+    installSteps.textContent = t("على الآيفون: اضغط «زر المشاركة» تحت ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح اللعبة من الأيقونة. اللعب مش هيكمل غير بعد التثبيت.");
+    setOpenBtn("share", t("زر المشاركة"));
+    installSteps.hidden = false;
+    return;
+  }
+  if (WAS_INSTALLED) {
+    installSteps.textContent = t("لو اللعبة لسه متثبتة عندك، افتحها من الأيقونة اللي على شاشتك واللعب هيفتح على طول. لو مسحتها، ثبّتها تاني من قائمة المتصفح (⋮) ← «تثبيت التطبيق».");
+  } else if (installState() === "dismissed") {
+    installSteps.textContent = t("النافذة اتقفلت من غير تثبيت. اضغط «جرّب زرار التثبيت تاني» تحت، أو من قائمة المتصفح (⋮) اختار «تثبيت التطبيق».");
+  } else {
+    installSteps.textContent = t("من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+  }
+  installSteps.hidden = false;
+  installLink.hidden = false;
+}
+
+/* ---------- التثبيت بضغطة واحدة: نفس المسار للكارت وللشريط ---------- */
+function startInstallPrompt(ev){
+  if (!ev || typeof ev.prompt !== "function") { installEvent = null; renderInstall(); return; }
+  installEvent = null;                 /* الـprompt بيتفعّل مرة واحدة بس */
+  try { ev.prompt(); } catch(err){}
+  installBtn.hidden = true;            /* مفيش ضغطة تانية على نفس النافذة */
+  installCard.hidden = false;
+  var choice = ev.userChoice;
+  if (choice && typeof choice.then === "function") {
+    choice.then(function(c){
+      if (c && c.outcome === "accepted") {
+        cnt("accepted");               /* النافذة اتقبلت — ده مش دليل إن التثبيت خلص */
+        JUST_INSTALLED = true; markInstall("installed"); setGate(false);
+      } else { markInstall("dismissed"); }
+      render();                        /* التثبيت نجح؟ اللعب يرجع يفتح على طول من غير ريلود */
+    }, function(){ markInstall("dismissed"); render(); });
+  } else {
+    markInstall("dismissed");
+    render();
+  }
+}
+
+/* شريط التثبيت: بيبان بس وهو بيلعب، ومش بيغطي الأدلة ولا الخانة ولا زرار التخمين */
+var stripCounted = false;
+function renderStrip(){
+  if (!installStrip) return;
+  var show = (state.status === "playing") && !installedAlready() && !gateLocked()
+             && installPathKind() !== "none";
+  installStrip.hidden = !show;
+  if (!show) { if (stripNote) { stripNote.hidden = true; stripNote.textContent = ""; } return; }
+  if (!stripCounted) { stripCounted = true; cnt("strip"); }
+}
+
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  installEvent = e;
+  window.__installEventSeen = true;
+  render();                /* install is possible now, so the gate can close */
+});
+window.addEventListener("appinstalled", function(){
+  installEvent = null;
+  JUST_INSTALLED = true;              /* دليل حي: التطبيق اتثبت في الصفحة دي */
+  markInstall("installed");
+  setGate(false);
+  renderInstall();
+  render();
+});
+/* الصفحة اتحوّلت لتطبيق مفتوح (standalone) أو رجعت متصفح عادي؟ */
+try{
+  var mqStandalone = window.matchMedia("(display-mode: standalone)");
+  var onDisplayModeChange = function(){ reconcileInstall(); render(); };
+  if (mqStandalone.addEventListener) mqStandalone.addEventListener("change", onDisplayModeChange);
+  else if (mqStandalone.addListener) mqStandalone.addListener(onDisplayModeChange);
+}catch(e){}
+installBtn.addEventListener("click", function(){
+  cnt("btn");
+  startInstallPrompt(installEvent);
+});
+
+/* زرار الشريط: نفس التثبيت الحقيقي، ولو النافذة مش جاهزة بيدل على الطريق الصح */
+stripBtn.addEventListener("click", function(){
+  cnt("stripbtn");
+  if (installEvent && typeof installEvent.prompt === "function") { startInstallPrompt(installEvent); return; }
+  var kind = installPathKind();
+  if (kind === "inapp" && /Android/.test(navigator.userAgent || "")) {
+    try{ location.href = "intent://tahaegy.github.io/khammen-el-kora/#Intent;scheme=https;package=com.android.chrome;end"; }catch(err){}
+    return;
+  }
+  if (kind === "ios" && navigator.share) {
+    try{ navigator.share({title:t("خمّن اللاعب"), text:t("لاعب جديد كل يوم"), url:APP_URL}); return; }catch(err){}
+  }
+  stripNote.textContent = t("من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+  stripNote.hidden = false;
+});
+/* زرار «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
+openBrowserBtn.addEventListener("click", function(e){
+  cnt("openbtn");                                  /* حد ضغط «افتحها في كروم» / «انسخ اللينك» / «زر المشاركة» */
+  if (OPEN_MODE === "chrome") return;              /* intent:// بيفتح كروم لوحده */
+  e.preventDefault();
+  if (OPEN_MODE === "share" && navigator.share) {
+    try{ navigator.share({title:t("خمّن اللاعب"), text:t("لاعب جديد كل يوم"), url:APP_URL}); return; }catch(err){}
+  }
+  try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(APP_URL); }catch(err){}
+  installSteps.textContent = tx("اللينك: " + APP_URL + " — انسخه والصقه في سفاري، وبعدين زر المشاركة ← «إضافة إلى الشاشة الرئيسية».",
+      "Link: " + APP_URL + ". Copy it and paste it in Safari, then tap Share and choose Add to Home Screen.");
+  installSteps.hidden = false;
+});
+
+/* نافذة اتقفلت من غير تثبيت؟ إعادة التحميل بترجّع الـprompt من جديد */
+installLink.addEventListener("click", function(e){
+  e.preventDefault();
+  location.reload();
+});
+
+/* ---------- demo hooks for screenshots / testing ---------- */
+function runDemo(){
+  var params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  var mode = params.get("demo");
+  if (!mode) return false;
+  var demoSponsor = params.get("sponsor");
+  if (demoSponsor) setSponsor(demoSponsor);
+  if (mode === "install") {
+    startPractice(true);
+    submitGuess(PLAYERS[state.idx].a[0]);
+    installEvent = {prompt:function(){}, userChoice:Promise.resolve({outcome:"dismissed"})};
+    renderInstall(true);
+    return true;
+  }
+  if (mode === "strip") {
+    /* معاينة شريط التثبيت اللي بيبان وإنت بتلعب */
+    startPractice(true);
+    installEvent = {prompt:function(){}, userChoice:Promise.resolve({outcome:"dismissed"})};
+    render();
+    return true;
+  }
+  if (mode === "daily") {
+    startDaily();
+    submitGuess(t("لاعب غير معروف"));
+    submitGuess(t("لاعب غير معروف"));
+    fbEl.textContent = "";
+    inputEl.value = t("محمد ص");
+    return true;
+  }
+  if (mode === "end") {
+    startPractice(true);
+    submitGuess(t("لاعب غير معروف"));
+    submitGuess(t("لاعب غير معروف"));
+    submitGuess(PLAYERS[state.idx].a[0]);
+    return true;
+  }
+  var n = parseInt(mode, 10) || 1;
+  startPractice(true);
+  for (var i = 0; i < n && state.status === "playing"; i++) submitGuess(t("لاعب غير معروف"));
+  fbEl.textContent = "";
+  inputEl.value = t("محمد ص");
+  return true;
+}
+
+/* ---------- boot ---------- */
+try{
+  window.__BUILD = BUILD;
+  var stampEl = document.getElementById("buildStamp");
+  if (stampEl) stampEl.textContent = tx("نسخة " + BUILD, "Build " + BUILD);
+}catch(e){}
+applyStatic();        /* النصوص الثابتة بلغة المتصفح قبل أول رندر */
+reconcileInstall();   /* فلاج تثبيت قديم مش دليل إن اللعبة لسه متثبتة */
+startDaily();
+setSponsor(SPONSOR);
+/* الراعي من اللينك: index.html?sponsor=اسم المحل — عشان نعمل نسخة لعرض الرعاية
+   من غير ما نلمس الكود. لو مفيش، اللعبة تفضل زي ما هي بالظبط. */
+try{
+  var qSponsor = new URLSearchParams(location.search).get("sponsor");
+  if (qSponsor) setSponsor(qSponsor);
+}catch(err){}
+if (isInAppBrowser()) cnt("webview");
+if (!runDemo()) { inputEl.focus({preventScroll:true}); }
+/* give beforeinstallprompt a moment, then re-render so the gate and steps match */
+setTimeout(function(){ render(); }, 2500);
+
+/* ---------- installable app ---------- */
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function(){
+    /* updateViaCache:"none" = سكربت الـSW نفسه ميتقراش من كاش المتصفح، فالتحديث يوصل على طول */
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"})
+      .then(function(reg){ try{ reg.update(); }catch(e){} })
+      .catch(function(){});
+  });
+}
+</script>
+<script>
+(function(){
+  cnt("opens");
+  /* كل تثبيت حقيقي بيتعد. الفلاج المخزّن مكان بيوقف العدّ — كان بيمنع
+     أي إعادة تثبيت على جهاز اتثبتت عليه اللعبة قبل كده واتشالت. */
+  try{
+    window.addEventListener("appinstalled", function(){
+      try{
+        if(window.__installCounted) return;        /* مرة واحدة لكل تحميل صفحة */
+        window.__installCounted = true;
+        try{ localStorage.setItem("khammen_install_counted","1"); }catch(e){}
+        fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store",keepalive:true});
+      }catch(e){}
+    });
+  }catch(e){}
+  /* installed-app counting: works on iOS too, where appinstalled never fires */
+  try{
+    var isInstalled = false;
+    try{
+      var mm = window.matchMedia;
+      isInstalled = !!((mm && (mm("(display-mode: standalone)").matches || mm("(display-mode: fullscreen)").matches)) || navigator.standalone === true);
+    }catch(e){}
+    if(isInstalled){
+      try{ fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/appopens",{mode:"no-cors",cache:"no-store"}); }catch(e){}
+      try{
+        if(!window.__installCounted && localStorage.getItem("khammen_install_counted")!=="1"){
+          window.__installCounted = true;
+          localStorage.setItem("khammen_install_counted","1");
+          fetch("https://abacus.jasoncameron.dev/hit/khammen-el-laeb-7k2/installs",{mode:"no-cors",cache:"no-store",keepalive:true});
+        }
+      }catch(e){}
+    }
+  }catch(e){}
+})();
+/* ---------- فيه نسخة أحدث على السيرفر؟ ---------- */
+/* الفوتر بيعرض «نسخة N». لو السيرفر عنده رقم أكبر، يظهر لينك تحديث صغير.
+   التحديث بيمسح الكاش ويحمّل الصفحة بلينك جديد (?v=N) عشان يعدّي أي كاش قديم. */
+try{
+  setTimeout(function(){
+    if (!window.fetch || !window.BUILD) return;
+    fetch("build.json?ts=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j || !j.build || String(j.build) === String(window.BUILD)) return;
+        var a = document.getElementById("buildUpdate");
+        if (!a) return;
+        a.hidden = false;
+        a.onclick = function(ev){
+          ev.preventDefault();
+          try{ if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }); }catch(err){}
+          location.replace(location.pathname + "?v=" + encodeURIComponent(j.build));
+        };
+      })
+      .catch(function(){});
+  }, 3000);
+}catch(e){}
+</script>
+</body>
+</html>
