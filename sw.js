@@ -1,7 +1,7 @@
 /* خمّن اللاعب - service worker
    كل ما رقم النسخة هنا يتغيّر، الكاش القديم بيتشال بالكامل والملفات تتحمّل من جديد. */
-var CACHE = "khammen-el-laeb-v3";
-var ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+var CACHE = "khammen-el-laeb-v4";
+var ASSETS = ["./", "index.html", "manifest.json", "manifest-en.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(
